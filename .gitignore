@@ -1,0 +1,33 @@
+# Unreal Engine generated folders
+Binaries/
+DerivedDataCache/
+Intermediate/
+.vs/
+.vscode/
+*.sln
+*.VC.db
+*.opensdf
+*.sdf
+*.suo
+*.xcodeproj
+*.xcworkspace
+
+# Saved/ is ignored except review screenshots and boards stills
+Saved/*
+!Saved/Screenshots/
+Saved/Screenshots/*
+!Saved/Screenshots/Boards/
+!Saved/Screenshots/Review/
+
+# Plugin build output
+Plugins/**/Binaries/
+Plugins/**/Intermediate/
+
+# Looks: candidates stay on the machine that generated them; only choices are committed
+Previs/Looks/**/candidates/
+
+# Local tooling
+.claude/settings.local.json
+*.json.tmp
+__pycache__/
+.env
