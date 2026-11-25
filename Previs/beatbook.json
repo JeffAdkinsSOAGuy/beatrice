@@ -1,0 +1,3238 @@
+{
+  "schema": "beatbook/1",
+  "project": "Beatrice (The Instigators: Beatrice)",
+  "draft": "Beatrice_32c",
+  "updated": "2026-11-24",
+  "conventions": {
+    "units": "cm, floor at Z 0, Unreal world axes",
+    "plan": "X east (door wall) to west (window wall); Y north (couch) to south",
+    "facing": "degrees: 0 east, 90 north, 180 west, -90 south. Actor yaw for the UE mannequin = facing - 90",
+    "pace": [
+      "slow",
+      "measured",
+      "brisk"
+    ],
+    "camera": "None. Beats describe action and movement only; coverage is planned separately.",
+    "footprint_cm": 22,
+    "clearance": "Stand-ins have a 22 cm footprint radius. Two characters' centres stay at least 50 cm apart unless the beat says they touch; paths stay 25 cm clear of furniture.",
+    "default_pace": "measured (1.1 m/s) when a line gives no pace",
+    "gives_ground": "Backing away while facing the pursuer, at 0.5 m/s, for at most about 1 m. A longer retreat backs off a step, then turns and walks, and turns back on arrival.",
+    "turn_then_cross": "TURN and CROSS on one line: turn first (0.5 s), then cross. A LOOK or TURN that would land mid-walk is keyed after arrival.",
+    "look_overrides_facing": "A LOOK after a STOP overrides the STOP's facing.",
+    "look_targets": "LOOK and TURN targets are a character code or a mark name. Props have marks in the set: drawer, candle, portrait, desk (papers), window, door, mirror, panel. LOOK ledger means the manager; LOOK pocket and LOOK note mean Beatrice.",
+    "doors": "The office door opens inward on every ENTER and EXIT (about 0.6 s, hinge on the couch side) and closes after, unless the line says otherwise.",
+    "seated": "Seated marks (D0, M0, D6, chair) need a seated pose; until there is one, the stand-in holds a standing pose at the mark."
+  },
+  "vocabulary": [
+    [
+      "ENTER",
+      "Come into the room: through a door, or for a ghost through panelling or glass."
+    ],
+    [
+      "EXIT",
+      "Leave the room the same ways."
+    ],
+    [
+      "CROSS a > b",
+      "Walk from mark a to mark b, through any marks between."
+    ],
+    [
+      "STOP at",
+      "Arrive and plant the weight."
+    ],
+    [
+      "HOLD",
+      "Stay on the mark. No travel; the body may still act."
+    ],
+    [
+      "TURN n / to WHO",
+      "Turn the whole body to a facing, or toward someone."
+    ],
+    [
+      "LOOK WHO / thing",
+      "Eyes and head only. The body stays."
+    ],
+    [
+      "RISE / SIT",
+      "Stand up from, or sit down on, a named seat."
+    ],
+    [
+      "LEAN",
+      "Shift the upper body: over the desk, toward a drawer."
+    ],
+    [
+      "REACH",
+      "A hand goes to something: a pocket, a bag, a candle."
+    ],
+    [
+      "HANDLE prop",
+      "Work a prop: open, pour, fold, pinch, raise, throw, drop."
+    ],
+    [
+      "PLACE prop @",
+      "Put a prop down at a place."
+    ],
+    [
+      "STEP ASIDE",
+      "Yield the path. Ghosts do this for the living."
+    ],
+    [
+      "PASS THROUGH",
+      "A ghost goes through a solid surface."
+    ],
+    [
+      "FX",
+      "A visual effect that happens to the set or a prop, not to a person."
+    ]
+  ],
+  "cast": [
+    {
+      "code": "BEA",
+      "name": "Beatrice McScrooge",
+      "group": "principal",
+      "colour": "#d85a30"
+    },
+    {
+      "code": "DUR",
+      "name": "Durand Fenwick",
+      "group": "principal",
+      "colour": "#6a5fd0"
+    },
+    {
+      "code": "PAT",
+      "name": "Patsy",
+      "group": "ghost",
+      "colour": "#1d9e75"
+    },
+    {
+      "code": "PER",
+      "name": "Percella",
+      "group": "ghost",
+      "colour": "#1d9e75"
+    },
+    {
+      "code": "FEL",
+      "name": "Felicity",
+      "group": "ghost",
+      "colour": "#1d9e75"
+    },
+    {
+      "code": "ART",
+      "name": "Arthur, Durand's assistant",
+      "group": "staff",
+      "colour": "#888780"
+    },
+    {
+      "code": "MGR",
+      "name": "Durand's production manager",
+      "group": "staff",
+      "colour": "#888780"
+    }
+  ],
+  "sets": [
+    {
+      "id": "fenwick_office",
+      "name": "Fenwick's office",
+      "size_cm": [
+        700,
+        900,
+        400
+      ],
+      "bounds": [
+        -350,
+        -450,
+        350,
+        450
+      ],
+      "plan": [
+        {
+          "label": "Rug",
+          "kind": "rug",
+          "rect": [
+            -150,
+            -200,
+            150,
+            200
+          ]
+        },
+        {
+          "label": "Desk",
+          "kind": "furniture",
+          "rect": [
+            -177,
+            -195,
+            -83,
+            -5
+          ]
+        },
+        {
+          "label": "",
+          "kind": "furniture",
+          "rect": [
+            -242,
+            -122,
+            -198,
+            -78
+          ]
+        },
+        {
+          "label": "Couch",
+          "kind": "furniture",
+          "rect": [
+            -100,
+            360,
+            100,
+            450
+          ]
+        },
+        {
+          "label": "Door",
+          "kind": "opening",
+          "rect": [
+            345,
+            200,
+            355,
+            300
+          ]
+        },
+        {
+          "label": "Window",
+          "kind": "opening",
+          "rect": [
+            -355,
+            -160,
+            -345,
+            -40
+          ]
+        },
+        {
+          "label": "Panel",
+          "kind": "ghost",
+          "rect": [
+            -352,
+            15,
+            -344,
+            105
+          ]
+        },
+        {
+          "label": "Mirror",
+          "kind": "story",
+          "rect": [
+            342,
+            -140,
+            350,
+            -60
+          ]
+        }
+      ],
+      "marks": {
+        "door": [
+          350,
+          250
+        ],
+        "panel": [
+          -350,
+          60
+        ],
+        "mirror": [
+          350,
+          -100
+        ],
+        "window": [
+          -350,
+          -100
+        ],
+        "chair": [
+          -220,
+          -100
+        ],
+        "W1": [
+          150,
+          330
+        ],
+        "W2": [
+          -100,
+          100
+        ],
+        "W3": [
+          100,
+          100
+        ],
+        "W4": [
+          100,
+          -100
+        ],
+        "W5": [
+          -215,
+          -235
+        ],
+        "W6": [
+          -200,
+          30
+        ],
+        "W8": [
+          -270,
+          40
+        ],
+        "W9": [
+          -280,
+          -40
+        ],
+        "W10": [
+          -40,
+          -240
+        ],
+        "drawer": [
+          -174,
+          -37
+        ],
+        "candle": [
+          -155,
+          -165
+        ],
+        "portrait": [
+          -130,
+          -60
+        ],
+        "desk": [
+          -130,
+          -100
+        ],
+        "W11": [
+          20,
+          100
+        ],
+        "W12": [
+          -20,
+          40
+        ]
+      }
+    }
+  ],
+  "catalog": [
+    {
+      "id": "set.fenwick_office",
+      "category": "set",
+      "name": "Fenwick's office",
+      "description": "Three generations of Fenwicks, never redecorated. Wood-panelled, 7 x 9 x 4 m. Nothing in it made for comfort.",
+      "build": "Greybox now; Fab/Megascans dressing later",
+      "status": "greybox"
+    },
+    {
+      "id": "char.beatrice",
+      "category": "character",
+      "name": "Beatrice McScrooge",
+      "description": "Late 40s. Severe, impeccable, dressed better than anyone in the building.",
+      "build": "MetaHuman artist (from turnaround and face sheets)",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "char.durand",
+      "category": "character",
+      "name": "Durand Fenwick",
+      "description": "Late 40s. Handsome, bespoke.",
+      "build": "MetaHuman artist",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "char.patsy",
+      "category": "character",
+      "name": "Patsy (Ghost of Fashion Past)",
+      "description": "Porcelain-doll face, glazed and finely cracked; green glass eyes.",
+      "build": "MetaHuman artist, porcelain skin",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "char.percella",
+      "category": "character",
+      "name": "Percella (Ghost of Fashion Present)",
+      "description": "Porcelain-doll face, glazed and finely cracked; green glass eyes.",
+      "build": "MetaHuman artist, porcelain skin",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "char.felicity",
+      "category": "character",
+      "name": "Felicity (Ghost of Fashion Future)",
+      "description": "Porcelain-doll face, glazed and finely cracked; green glass eyes.",
+      "build": "MetaHuman artist, porcelain skin",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "extra.arthur",
+      "category": "extra",
+      "name": "Arthur",
+      "description": "Durand's assistant. Speaks no lines; is dismissed by name.",
+      "build": "MetaHuman preset",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "extra.manager",
+      "category": "extra",
+      "name": "Production manager",
+      "description": "Talking business with Durand on the couch when Beatrice arrives.",
+      "build": "MetaHuman preset",
+      "status": "stand-in",
+      "look": {
+        "prompt": "",
+        "faces": [],
+        "figure": "",
+        "default_costume": ""
+      },
+      "looks": {}
+    },
+    {
+      "id": "ward.beatrice_xmas",
+      "category": "wardrobe",
+      "name": "Beatrice: Christmas Eve day dress",
+      "description": "Severe and impeccable, laced tight (Percella notices the stays). Needs a hidden bodice pocket that shows a sliver of purple, and a bag.",
+      "build": "Marvelous Designer artist",
+      "status": "needed",
+      "look": {
+        "wearer": [
+          "char.beatrice"
+        ],
+        "costume": "Severe and impeccable, laced tight (Percella notices the stays). Needs a hidden bodice pocket that shows a sliver of purple, and a bag.",
+        "era": "1907"
+      }
+    },
+    {
+      "id": "ward.beatrice_spring",
+      "category": "wardrobe",
+      "name": "Beatrice: spring outfit with coat",
+      "description": "The day of the stoning. A coat with a pocket for the magistrates' order.",
+      "build": "Marvelous Designer artist",
+      "status": "needed",
+      "look": {
+        "wearer": [
+          "char.beatrice"
+        ],
+        "costume": "The day of the stoning. A coat with a pocket for the magistrates' order.",
+        "era": "1908"
+      }
+    },
+    {
+      "id": "ward.durand_xmas",
+      "category": "wardrobe",
+      "name": "Durand: bespoke suit (winter)",
+      "description": "Bespoke; a breast pocket.",
+      "build": "Marvelous Designer artist",
+      "status": "needed",
+      "look": {
+        "wearer": [
+          "char.durand"
+        ],
+        "costume": "Bespoke; a breast pocket.",
+        "era": "1907"
+      }
+    },
+    {
+      "id": "ward.durand_spring",
+      "category": "wardrobe",
+      "name": "Durand: bespoke suit (spring)",
+      "description": "A lighter suit for the spring scene.",
+      "build": "Marvelous Designer artist",
+      "status": "needed",
+      "look": {
+        "wearer": [
+          "char.durand"
+        ],
+        "costume": "A lighter suit for the spring scene.",
+        "era": "1908"
+      }
+    },
+    {
+      "id": "ward.ghosts_1907",
+      "category": "wardrobe",
+      "name": "Ghosts: Edwardian dresses x3",
+      "description": "The ghosts wear the era they arrive in, so in 1907-08 three distinct Edwardian looks.",
+      "build": "Marvelous Designer artist",
+      "status": "needed",
+      "look": {
+        "wearer": [
+          "char.patsy",
+          "char.percella",
+          "char.felicity"
+        ],
+        "costume": "The ghosts wear the era they arrive in, so in 1907-08 three distinct Edwardian looks.",
+        "era": "1907"
+      }
+    },
+    {
+      "id": "ward.staff",
+      "category": "wardrobe",
+      "name": "Office staff: Edwardian business dress x2",
+      "description": "Arthur and the production manager.",
+      "build": "Marvelous Designer artist or Fab",
+      "status": "needed",
+      "look": {
+        "wearer": [
+          "extra.arthur",
+          "extra.manager"
+        ],
+        "costume": "Arthur and the production manager.",
+        "era": "1907"
+      }
+    },
+    {
+      "id": "piece.panelling",
+      "category": "set_piece",
+      "name": "Wood panelling, all walls",
+      "description": "Old, dark, carved where it can afford to be.",
+      "build": "Megascans materials on modular wall meshes",
+      "status": "greybox"
+    },
+    {
+      "id": "piece.ghost_panel",
+      "category": "set_piece",
+      "name": "Ghost entry panel",
+      "description": "The panel on the street wall the ghosts come through. Must take a ripple effect.",
+      "build": "Panelling variant with FX material",
+      "status": "greybox",
+      "story": true
+    },
+    {
+      "id": "piece.door",
+      "category": "set_piece",
+      "name": "Office door",
+      "description": "Opens inward. Beatrice opens it hard in both scenes; it closes silently at the end of scene B. Must open on a hinge: entrances and exits currently pass through a closed slab.",
+      "build": "Fab or modelled",
+      "status": "greybox"
+    },
+    {
+      "id": "piece.window",
+      "category": "set_piece",
+      "name": "Window: intact and broken states",
+      "description": "Durand stands at it in scene A; Beatrice throws a stone through it in scene B. Glass falls outward to the street. Ideally a pair of tall sashes.",
+      "build": "Modelled, with a breakable glass variant",
+      "status": "greybox",
+      "story": true
+    },
+    {
+      "id": "piece.desk",
+      "category": "set_piece",
+      "name": "Carved desk with locked lower drawer",
+      "description": "Durand's desk. The lowest drawer on his left opens and holds the portrait, champagne, glasses and envelopes.",
+      "build": "Fab (period desk) with an opening drawer",
+      "status": "greybox",
+      "story": true
+    },
+    {
+      "id": "piece.desk_chair",
+      "category": "set_piece",
+      "name": "Desk chair",
+      "description": "Durand's. Beatrice sits in it in scene B without noticing.",
+      "build": "Fab",
+      "status": "greybox"
+    },
+    {
+      "id": "piece.couch",
+      "category": "set_piece",
+      "name": "Couch",
+      "description": "Durand rises from it when Beatrice arrives.",
+      "build": "Fab",
+      "status": "greybox"
+    },
+    {
+      "id": "piece.rug",
+      "category": "set_piece",
+      "name": "Persian rug",
+      "description": "The bloody stone lands on it in scene B.",
+      "build": "Megascans",
+      "status": "greybox"
+    },
+    {
+      "id": "piece.cloth_bolts",
+      "category": "set_piece",
+      "name": "Bolts of sample cloth x12",
+      "description": "Stood along the walls like men waiting to be seen: 165-180 cm, uneven, leaning.",
+      "build": "Modelled cylinders with fabric materials",
+      "status": "greybox"
+    },
+    {
+      "id": "piece.mirror",
+      "category": "set_piece",
+      "name": "Mirror (pier glass)",
+      "description": "On the wall facing the desk. Fogs from the inside; the ghosts walk through it. Should run from about 30 to 230 cm.",
+      "build": "Fab or modelled, with fog and pass-through FX",
+      "status": "greybox",
+      "story": true
+    },
+    {
+      "id": "dress.sconces",
+      "category": "set_dressing",
+      "name": "Gas sconces x2",
+      "description": "Wall lights on the door wall.",
+      "build": "Fab",
+      "status": "greybox"
+    },
+    {
+      "id": "dress.ledgers",
+      "category": "set_dressing",
+      "name": "Ledgers, pattern books and swatches",
+      "description": "Business on the couch and the desk.",
+      "build": "Fab",
+      "status": "needed"
+    },
+    {
+      "id": "dress.drinks_tray",
+      "category": "set_dressing",
+      "name": "Drinks tray with decanter",
+      "description": "Where Durand's scene-B drink comes from.",
+      "build": "Fab",
+      "status": "needed"
+    },
+    {
+      "id": "prop.candle",
+      "category": "prop",
+      "name": "Candle and holder",
+      "description": "Lit, on the desk to Durand's right. He holds the envelopes to it.",
+      "build": "Fab, with flame",
+      "status": "greybox",
+      "story": true
+    },
+    {
+      "id": "prop.portrait",
+      "category": "prop",
+      "name": "Framed portrait of Mavious",
+      "description": "Young, laughing, mid-spin in a half-finished gown.",
+      "build": "Frame from Fab; image to be made",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.champagne",
+      "category": "prop",
+      "name": "Champagne bottle",
+      "description": "Kept in the drawer; poured twice.",
+      "build": "Fab",
+      "status": "needed"
+    },
+    {
+      "id": "prop.flutes",
+      "category": "prop",
+      "name": "Champagne glasses x3",
+      "description": "One set by the portrait, one raised, one never used.",
+      "build": "Fab",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.purple_envelopes",
+      "category": "prop",
+      "name": "Purple envelopes, stack",
+      "description": "\"Beatrice\" in a woman's hand. Creases worn soft; one corner scorched after scene A.",
+      "build": "Modelled, with scorched variant",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.purple_envelope_bea",
+      "category": "prop",
+      "name": "Beatrice's purple envelope",
+      "description": "Lives in her hidden bodice pocket. In the beat 8 inserts its corner shows: the purple paper Durand knows. Must match the envelopes in his drawer.",
+      "build": "Modelled",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.drawer_key",
+      "category": "prop",
+      "name": "Drawer key",
+      "description": "Durand unlocks the lower drawer.",
+      "build": "Fab",
+      "status": "needed"
+    },
+    {
+      "id": "prop.beige_envelope",
+      "category": "prop",
+      "name": "Beige envelope \"Durand\"",
+      "description": "In Beatrice's hand, a large B in the corner. Holds the note.",
+      "build": "Modelled",
+      "status": "needed"
+    },
+    {
+      "id": "prop.note",
+      "category": "prop",
+      "name": "Durand's promissory note, 7,500 pounds",
+      "description": "Bought from his creditors. Beatrice shows it; she doesn't hand it over.",
+      "build": "Modelled with printed texture",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.bag_bea",
+      "category": "prop",
+      "name": "Beatrice's bag",
+      "description": "She covers the purple slip by reaching for it.",
+      "build": "Marvelous Designer or Fab",
+      "status": "needed"
+    },
+    {
+      "id": "prop.stones",
+      "category": "prop",
+      "name": "Two large stones (one bloodied)",
+      "description": "One clean, thrown through the window; one with Tristanna's blood, raised and then dropped on the rug.",
+      "build": "Megascans rocks, blood decal on one",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.order",
+      "category": "prop",
+      "name": "Magistrates' order",
+      "description": "Official envelope and paper. Dropped on Durand's desk; he reads it properly later.",
+      "build": "Modelled with printed texture",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "prop.tumbler",
+      "category": "prop",
+      "name": "Durand's drinking glass",
+      "description": "He finishes his drink, then sets the glass down with surgical calm.",
+      "build": "Fab",
+      "status": "needed"
+    },
+    {
+      "id": "fx.mirror_fog",
+      "category": "fx",
+      "name": "Mirror fogs from the inside",
+      "description": "As though someone behind the glass had breathed on it.",
+      "build": "Material effect",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "fx.mirror_pass",
+      "category": "fx",
+      "name": "Ghosts through the mirror",
+      "description": "Three ghosts walk into the glass.",
+      "build": "Material or Niagara effect",
+      "status": "needed"
+    },
+    {
+      "id": "fx.candle_burn",
+      "category": "fx",
+      "name": "Envelope corner catches; flame pinched out",
+      "description": "Small flame on paper, then a scorch mark.",
+      "build": "Niagara plus decal",
+      "status": "needed"
+    },
+    {
+      "id": "fx.window_shatter",
+      "category": "fx",
+      "name": "Window shatters outward",
+      "description": "A thrown stone through glass; it falls to the street.",
+      "build": "Chaos destruction or prebaked",
+      "status": "needed",
+      "story": true
+    },
+    {
+      "id": "fx.door_ghosts",
+      "category": "fx",
+      "name": "Ghosts through the office door",
+      "description": "They follow Beatrice in, in scene B.",
+      "build": "Door opens; the ghosts follow Beatrice through",
+      "status": "needed"
+    },
+    {
+      "id": "light.winter_morning",
+      "category": "lighting",
+      "name": "Christmas Eve morning through the window",
+      "description": "Low, cold, from behind the desk.",
+      "build": "Directional plus sky light",
+      "status": "greybox"
+    },
+    {
+      "id": "light.spring_day",
+      "category": "lighting",
+      "name": "Spring daylight",
+      "description": "Scene B. After the window breaks, air and street sound come in.",
+      "build": "Directional plus sky light",
+      "status": "needed"
+    },
+    {
+      "id": "fx.panel_unzip",
+      "category": "fx",
+      "name": "Panel unzips and re-zips",
+      "description": "The ghost-entry panel opens like a zip onto another place, lets the ghosts through, and closes behind them. Timing follows the ghosts' entry keys.",
+      "build": "Zipper material on SM_Panel_GHOST_ENTRY (Unreal side, in progress)",
+      "status": "in progress",
+      "story": true
+    },
+    {
+      "id": "piece.backdrop_1843",
+      "category": "set_piece",
+      "name": "Backdrop: 1840s winter street",
+      "description": "Seen through the unzipped panel: the London street the ghosts come from (the 1843 prologue). Placeholder painting for now.",
+      "build": "Painted backdrop; later a matte painting or 3D street",
+      "status": "placeholder"
+    },
+    {
+      "id": "fx.snow_through_panel",
+      "category": "fx",
+      "name": "Snow through the opening",
+      "description": "Snow blows in through the unzipped panel while it is open.",
+      "build": "Niagara",
+      "status": "in progress"
+    },
+    {
+      "id": "light.panel_cold",
+      "category": "lighting",
+      "name": "Cold light through the opening",
+      "description": "Winter light from the 1840s street spills into the warm office while the panel is open.",
+      "build": "Rect light, animated with the unzip",
+      "status": "in progress"
+    },
+    {
+      "id": "anim.seated",
+      "category": "animation",
+      "name": "Seated poses",
+      "description": "For Durand and the manager on the couch (D0, M0) and Durand in his chair (D6), and Beatrice in it in scene B.",
+      "build": "Pose assets or a Fab animation pack",
+      "status": "needed"
+    },
+    {
+      "id": "anim.walk_back",
+      "category": "animation",
+      "name": "Walks, turns and backing away",
+      "description": "Locomotion for the pursuit: walking, turning on the spot, and backing away while facing someone.",
+      "build": "Fab animation pack (for example Epic's Game Animation Sample)",
+      "status": "needed"
+    },
+    {
+      "id": "ward.beatrice_pocket",
+      "category": "wardrobe",
+      "name": "Beatrice's hidden pocket (bodice detail)",
+      "description": "A designed detail of her bodice, not just a slit: hidden in the line of the bodice on the left side, invisible in a wide shot, but a crafted thing in close-up (bound edges in the dress's own silk, cut to fit the purple envelope exactly). It must hold the envelope so that only a corner shows when her hand goes in. It recurs wherever she carries the envelope.",
+      "build": "Marvelous Designer artist, as part of the Christmas Eve dress; needs close-up texture detail",
+      "status": "needed",
+      "story": true
+    }
+  ],
+  "looks": {
+    "root": "Previs/Looks",
+    "views": {
+      "front": "facing the camera directly",
+      "three_quarter_left": "turned three-quarters toward camera-left",
+      "profile_left": "in full profile, facing camera-left",
+      "back": "seen from directly behind",
+      "three_quarter_right": "turned three-quarters toward camera-right"
+    },
+    "mirror": {
+      "profile_right": "profile_left"
+    },
+    "rules": [
+      "The catalog is the source of truth. Character and extra entries hold the spec in `look` and the results in `looks`.",
+      "`look.prompt` is the headshot prompt with a [FACE] placeholder; `look.faces` are the variation lines; `look.figure` is the body, posture, hair and (for the ghosts) the porcelain face, without costume; `look.default_costume` is used when no wardrobe entry applies.",
+      "Wardrobe entries hold `look.wearer` (character ids), `look.costume` and `look.era`.",
+      "`looks.face` is the chosen face; `looks.views[<wardrobe id or 'default'>][<view>]` are the chosen full-body cut-outs (transparent PNG). Paths are relative to the repo root.",
+      "Candidates live in `Previs/Looks/<id>/.../candidates/` and are not committed; only chosen images are.",
+      "Boards: take the character's views for the wardrobe the beat `uses`, pick the view by facing relative to camera, mirror profile_left for profile_right."
+    ]
+  },
+  "scenes": [
+    {
+      "id": "fenwick_a",
+      "title": "Scene A: the opening confrontation",
+      "slug": "INT. FENWICK OFFICE - SAME TIME",
+      "set": "fenwick_office",
+      "when": "Christmas Eve, morning",
+      "status": "first pass",
+      "summary": "Beatrice confronts Durand over the stolen clients; the ghosts watch unseen. Alone, Durand keeps his yearly toast to Mavious and cannot burn her letters.",
+      "cast": [
+        "BEA",
+        "DUR",
+        "ART",
+        "MGR",
+        "PAT",
+        "PER",
+        "FEL"
+      ],
+      "uses": [
+        "set.fenwick_office",
+        "light.winter_morning",
+        "piece.panelling",
+        "piece.door",
+        "piece.couch",
+        "piece.rug",
+        "piece.cloth_bolts",
+        "dress.sconces",
+        "dress.ledgers",
+        "ward.beatrice_xmas",
+        "ward.durand_xmas",
+        "ward.ghosts_1907",
+        "ward.staff"
+      ],
+      "marks": {
+        "D0": [
+          20,
+          385
+        ],
+        "M0": [
+          -70,
+          385
+        ],
+        "M1": [
+          -70,
+          330
+        ],
+        "A0": [
+          320,
+          250
+        ],
+        "A1": [
+          260,
+          220
+        ],
+        "B1": [
+          170,
+          170
+        ],
+        "D1": [
+          20,
+          340
+        ],
+        "D2": [
+          90,
+          250
+        ],
+        "D3": [
+          -300,
+          -140
+        ],
+        "B2": [
+          40,
+          20
+        ],
+        "B3": [
+          -50,
+          -80
+        ],
+        "D4": [
+          -270,
+          -160
+        ],
+        "D5": [
+          -300,
+          -140
+        ],
+        "D6": [
+          -220,
+          -100
+        ],
+        "P0": [
+          -290,
+          100
+        ],
+        "R0": [
+          -300,
+          30
+        ],
+        "F0": [
+          -270,
+          60
+        ],
+        "P1": [
+          -60,
+          10
+        ],
+        "R1": [
+          -10,
+          -40
+        ],
+        "F1": [
+          -110,
+          60
+        ],
+        "R2": [
+          -70,
+          235
+        ],
+        "F2": [
+          -230,
+          225
+        ],
+        "F3": [
+          -205,
+          40
+        ],
+        "P4": [
+          -60,
+          30
+        ],
+        "R4": [
+          -40,
+          -190
+        ],
+        "PS1": [
+          40,
+          -400
+        ],
+        "PS2": [
+          200,
+          -410
+        ],
+        "RS1": [
+          -30,
+          -120
+        ],
+        "RS2": [
+          -160,
+          340
+        ],
+        "FS1": [
+          -205,
+          10
+        ],
+        "FS2": [
+          -300,
+          -60
+        ],
+        "W7": [
+          -60,
+          25
+        ],
+        "P2": [
+          -150,
+          230
+        ],
+        "B1a": [
+          110,
+          220
+        ],
+        "D2a": [
+          20,
+          275
+        ],
+        "D4a": [
+          160,
+          150
+        ],
+        "BE": [
+          290,
+          40
+        ],
+        "D5a": [
+          200,
+          130
+        ],
+        "B5": [
+          250,
+          70
+        ],
+        "D7": [
+          10,
+          30
+        ],
+        "B7": [
+          110,
+          -40
+        ],
+        "B9a": [
+          30,
+          -60
+        ],
+        "GL1": [
+          -60,
+          10
+        ],
+        "GL2": [
+          -150,
+          230
+        ],
+        "W6b": [
+          -50,
+          35
+        ]
+      },
+      "start": {
+        "DUR": "D0",
+        "MGR": "M0"
+      },
+      "beats": [
+        {
+          "n": "The watchers arrive",
+          "t": "0:00",
+          "tension": 2,
+          "power": "G",
+          "cue": "The GHOSTS come through the panelling into an office three generations of Fenwicks have not had to redecorate.",
+          "action": "A panel in the street wall unzips like a seam. Through it, for a moment: a snowy London street from sixty years ago, and cold light. Patsy, Percella and Felicity step through, and the panel zips itself shut behind them. They have no idea why they are here, and they set about finding out.\nPatsy goes straight to the bolts of cloth along the wall and fingers them one after another, like a woman at a sale.\nPercella reads the papers on the desk, then wanders over to the couch and reads the ledger over the production manager's shoulder.\nFelicity drifts round behind the desk, stops at the locked lower drawer and looks at it a moment too long, then goes to the window and looks down at the street.\nDurand and his manager talk business. Neither of them feels a thing.",
+          "moves": [
+            [
+              "0:00",
+              "PAT",
+              "PASS THROUGH panel > P0  measured"
+            ],
+            [
+              "0:01",
+              "PER",
+              "PASS THROUGH panel > R0  measured"
+            ],
+            [
+              "0:02",
+              "FEL",
+              "PASS THROUGH panel > F0  measured"
+            ],
+            [
+              "0:00",
+              "DUR",
+              "HOLD D0 seated  TURN to MGR"
+            ],
+            [
+              "0:00",
+              "MGR",
+              "HOLD M0 seated  HANDLE ledger"
+            ],
+            [
+              "0:02",
+              "PAT",
+              "CROSS P0 > W7 > PS1  brisk  HANDLE cloth bolt (feels it)"
+            ],
+            [
+              "0:07",
+              "PAT",
+              "CROSS PS1 > PS2  measured  HANDLE cloth bolt"
+            ],
+            [
+              "0:03",
+              "PER",
+              "CROSS R0 > W7 > RS1  measured  LEAN desk  LOOK papers"
+            ],
+            [
+              "0:07",
+              "PER",
+              "CROSS RS1 > W12 > RS2  measured  LEAN  LOOK ledger (over MGR's shoulder)"
+            ],
+            [
+              "0:04",
+              "FEL",
+              "CROSS F0 > FS1  slow  LOOK drawer  HOLD 2s"
+            ],
+            [
+              "0:08",
+              "FEL",
+              "CROSS FS1 > FS2  slow  LOOK window (the street)"
+            ],
+            [
+              "0:00",
+              "FX",
+              "panel UNZIPS: 1840s winter street, snow and cold light (timing follows the ghosts' entry keys)"
+            ],
+            [
+              "0:03",
+              "FX",
+              "panel REZIPS behind Felicity"
+            ]
+          ],
+          "paths": [
+            [
+              "PAT",
+              [
+                "panel",
+                "P0",
+                "W7",
+                "PS1",
+                "PS2"
+              ]
+            ],
+            [
+              "PER",
+              [
+                "panel",
+                "R0",
+                "W7",
+                "RS1",
+                "W12",
+                "RS2"
+              ]
+            ],
+            [
+              "FEL",
+              [
+                "panel",
+                "F0",
+                "FS1",
+                "FS2"
+              ]
+            ]
+          ],
+          "uses": [
+            "char.patsy",
+            "char.percella",
+            "char.felicity",
+            "char.durand",
+            "extra.manager",
+            "piece.ghost_panel",
+            "fx.panel_unzip",
+            "piece.desk",
+            "piece.cloth_bolts",
+            "dress.ledgers",
+            "piece.window",
+            "piece.backdrop_1843",
+            "fx.snow_through_panel",
+            "light.panel_cold",
+            "anim.seated"
+          ]
+        },
+        {
+          "n": "The intrusion",
+          "t": "0:12",
+          "tension": 5,
+          "power": "B",
+          "cue": "BEATRICE pushes in past an assistant. DURAND rises off the couch and puts on a smile.",
+          "action": "The door opens hard, and all three ghosts turn to it at once, like cats.\nBeatrice comes through it with Arthur half a step behind, still trying to announce her. She stops on the corner of the rug, and waits. She does not go to him.\nThe ghosts look at her, then at each other. This is what they came for. They drop what they were doing and line up shoulder to shoulder, like a jury, a few paces off to one side of the pair.\nDurand rises from the couch. The smile arrives a moment after he does. He crosses to her.",
+          "moves": [
+            [
+              "0:12",
+              "BEA",
+              "ENTER door > B1  brisk  STOP B1  facing 135"
+            ],
+            [
+              "0:13",
+              "ART",
+              "ENTER door > A0  brisk  LOOK BEA"
+            ],
+            [
+              "0:15",
+              "ART",
+              "CROSS A0 > A1"
+            ],
+            [
+              "0:17",
+              "DUR",
+              "RISE D0 > D1  LOOK BEA"
+            ],
+            [
+              "0:18",
+              "MGR",
+              "RISE M0 > M1"
+            ],
+            [
+              "0:19",
+              "DUR",
+              "CROSS D1 > D2  measured  STOP D2  facing -45"
+            ],
+            [
+              "0:12",
+              "PAT",
+              "TURN to door  LOOK BEA"
+            ],
+            [
+              "0:12",
+              "PER",
+              "TURN to door  LOOK BEA"
+            ],
+            [
+              "0:12",
+              "FEL",
+              "TURN to door  LOOK BEA"
+            ],
+            [
+              "0:14",
+              "PAT",
+              "LOOK PER  then LOOK FEL"
+            ],
+            [
+              "0:15",
+              "PAT",
+              "CROSS PS2 > P1  brisk  STOP P1  facing 45  LOOK BEA"
+            ],
+            [
+              "0:15",
+              "PER",
+              "CROSS RS2 > R1  measured  STOP R1  facing 45  LOOK BEA"
+            ],
+            [
+              "0:16",
+              "FEL",
+              "CROSS FS2 > W8 > F1  slow  STOP F1  facing 45  LOOK DUR"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "door",
+                "B1"
+              ]
+            ],
+            [
+              "ART",
+              [
+                "door",
+                "A0",
+                "A1"
+              ]
+            ],
+            [
+              "DUR",
+              [
+                "D0",
+                "D1",
+                "D2"
+              ]
+            ],
+            [
+              "MGR",
+              [
+                "M0",
+                "M1"
+              ]
+            ],
+            [
+              "PAT",
+              [
+                "PS2",
+                "P1"
+              ]
+            ],
+            [
+              "PER",
+              [
+                "RS2",
+                "R1"
+              ]
+            ],
+            [
+              "FEL",
+              [
+                "FS2",
+                "W8",
+                "F1"
+              ]
+            ]
+          ],
+          "uses": [
+            "char.beatrice",
+            "extra.arthur",
+            "piece.door",
+            "piece.couch",
+            "prop.bag_bea"
+          ]
+        },
+        {
+          "n": "The charge",
+          "t": "0:22",
+          "tension": 6,
+          "power": "B",
+          "cue": "\"You persuade seven of our clients...\" / \"Gowns, Durand.\"",
+          "action": "Beatrice makes the accusation and comes after him with it, a step at a time.\nDurand gives ground, smiling, drifting back toward the couch as though he were showing her round. \"Your manners do not.\"\nWhen he says \"dresses\" she corrects him before he has finished the word.\nIn the ghosts' line, Percella leans out to get a better look at how tightly Beatrice is laced.",
+          "moves": [
+            [
+              "0:22",
+              "PAT",
+              "HOLD P1  LOOK DUR"
+            ],
+            [
+              "0:22",
+              "FEL",
+              "HOLD F1  LOOK DUR"
+            ],
+            [
+              "0:28",
+              "PER",
+              "HOLD R1  LEAN toward BEA  LOOK BEA (waist)"
+            ],
+            [
+              "0:24",
+              "BEA",
+              "CROSS B1 > B1a  measured  (pursues)  STOP B1a  facing 140"
+            ],
+            [
+              "0:24",
+              "DUR",
+              "CROSS D2 > D2a  slow  (gives ground, smiling)  STOP D2a  facing -40"
+            ],
+            [
+              "0:36",
+              "BEA",
+              "HOLD B1a  LOOK DUR"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "B1",
+                "B1a"
+              ]
+            ],
+            [
+              "DUR",
+              [
+                "D2",
+                "D2a"
+              ]
+            ]
+          ],
+          "uses": [
+            "ward.beatrice_xmas"
+          ]
+        },
+        {
+          "n": "Clearing the room",
+          "t": "0:45",
+          "tension": 5,
+          "power": "D",
+          "cue": "\"Because we are English.\" / \"If you could excuse us, Arthur.\"",
+          "action": "Durand dismisses his staff without taking his eyes off her.\nThe production manager edges round behind the two of them to the door. Arthur holds it, goes out last, and closes it.\nThe moment the door shuts, Durand turns on her and comes forward: his house again. Beatrice turns her back on him and walks away to the bolts of cloth by the wall, as if they interested her more.",
+          "moves": [
+            [
+              "0:47",
+              "MGR",
+              "CROSS M1 > W1 > door  measured"
+            ],
+            [
+              "0:48",
+              "ART",
+              "TURN to door"
+            ],
+            [
+              "0:52",
+              "MGR",
+              "EXIT door"
+            ],
+            [
+              "0:54",
+              "ART",
+              "EXIT door  HANDLE door (close)"
+            ],
+            [
+              "0:45",
+              "DUR",
+              "HOLD D2a  LOOK BEA"
+            ],
+            [
+              "0:54",
+              "DUR",
+              "TURN to BEA  (the flip)  CROSS D2a > D4a  measured  (pursues)"
+            ],
+            [
+              "0:54",
+              "BEA",
+              "TURN 0  CROSS B1a > BE  measured  (escapes)  STOP BE  facing 0  HANDLE cloth bolt"
+            ],
+            [
+              "0:54",
+              "PAT",
+              "LOOK BEA"
+            ],
+            [
+              "0:54",
+              "PER",
+              "LOOK BEA"
+            ],
+            [
+              "0:54",
+              "FEL",
+              "LOOK DUR"
+            ]
+          ],
+          "paths": [
+            [
+              "MGR",
+              [
+                "M1",
+                "W1",
+                "door"
+              ]
+            ],
+            [
+              "ART",
+              [
+                "A1",
+                "door"
+              ]
+            ],
+            [
+              "DUR",
+              [
+                "D2a",
+                "D4a"
+              ]
+            ],
+            [
+              "BEA",
+              [
+                "B1a",
+                "BE"
+              ]
+            ]
+          ],
+          "exits": [
+            "MGR",
+            "ART"
+          ],
+          "uses": [
+            "piece.door"
+          ]
+        },
+        {
+          "n": "The real reason",
+          "t": "0:55",
+          "tension": 6,
+          "power": "B",
+          "cue": "\"Your sister is at the head of this...\" / \"Were you so theatrical when Mavious was alive?\"",
+          "action": "Durand follows her to the wall and presses: her sister, the suffragettes, the business.\nBeatrice answers with her back to him, fingering the cloth. \"We are not suffragists.\"\nThen she turns round, and steps in close. \"Were you so theatrical when Mavious was alive?\" His smile goes.",
+          "moves": [
+            [
+              "0:57",
+              "DUR",
+              "CROSS D4a > D5a  slow  (presses)  STOP D5a  LOOK BEA"
+            ],
+            [
+              "1:00",
+              "BEA",
+              "HOLD BE  HANDLE cloth bolt  (back to DUR)"
+            ],
+            [
+              "1:06",
+              "BEA",
+              "TURN to DUR  (the flip)  CROSS BE > B5  (one step in)"
+            ],
+            [
+              "1:08",
+              "DUR",
+              "LOOK window"
+            ]
+          ],
+          "paths": [
+            [
+              "DUR",
+              [
+                "D4a",
+                "D5a"
+              ]
+            ],
+            [
+              "BEA",
+              [
+                "BE",
+                "B5"
+              ]
+            ]
+          ],
+          "uses": []
+        },
+        {
+          "n": "The turn to the window",
+          "t": "1:10",
+          "tension": 7,
+          "power": "D",
+          "cue": "DURAND turns to the window. / \"Except perhaps how to be a friend.\"",
+          "action": "Now it is Durand who escapes. He turns his back on her and crosses the whole length of the room to the window, as though the conversation were finished.\nHis path runs straight through the ghosts' line. Felicity steps out of his way, though he could never have touched her, and the three of them re-form their line on the far side of the room, facing the desk.\nBeatrice comes after him as far as the middle of the rug. He defends Mavious to the glass. Then he turns round to face her, and the turn is the end of her advantage.",
+          "moves": [
+            [
+              "1:11",
+              "FEL",
+              "STEP ASIDE F1 > F2  brisk  STOP F2  facing -90"
+            ],
+            [
+              "1:15",
+              "PAT",
+              "CROSS P1 > P2  measured  (after DUR has passed)  STOP P2  facing -90"
+            ],
+            [
+              "1:16",
+              "PER",
+              "CROSS R1 > R2  measured  (after DUR has passed)  STOP R2  facing -90  LOOK BEA"
+            ],
+            [
+              "1:10",
+              "DUR",
+              "TURN 180  (escapes)"
+            ],
+            [
+              "1:11",
+              "DUR",
+              "CROSS D5a > W2 > W8 > D3  measured  STOP D3  facing 180"
+            ],
+            [
+              "1:16",
+              "BEA",
+              "CROSS B5 > B2  measured  (pursues)  STOP B2  facing -160"
+            ],
+            [
+              "1:22",
+              "DUR",
+              "TURN to BEA  (the flip)  facing 25"
+            ]
+          ],
+          "paths": [
+            [
+              "FEL",
+              [
+                "F1",
+                "F2"
+              ]
+            ],
+            [
+              "PAT",
+              [
+                "P1",
+                "P2"
+              ]
+            ],
+            [
+              "PER",
+              [
+                "R1",
+                "R2"
+              ]
+            ],
+            [
+              "DUR",
+              [
+                "D5a",
+                "W2",
+                "W8",
+                "D3"
+              ]
+            ],
+            [
+              "BEA",
+              [
+                "B5",
+                "B2"
+              ]
+            ]
+          ],
+          "uses": [
+            "piece.window"
+          ]
+        },
+        {
+          "n": "The wound",
+          "t": "1:25",
+          "tension": 8,
+          "power": "D",
+          "cue": "\"Mavious was my bosom friend.\" / \"She died asking for you.\"",
+          "action": "Durand comes away from the window and after her, round the end of his desk.\nBeatrice gives ground for the first time: a step back, then a half-turn, her shoulder to him. \"Mavious was my bosom friend.\"\nHe follows until he is close, and tells her that Mavious died asking for her. Quietly. She does not look at him.",
+          "moves": [
+            [
+              "1:25",
+              "DUR",
+              "CROSS D3 > W8 > D7  measured  (pursues)  STOP D7  facing -30"
+            ],
+            [
+              "1:27",
+              "BEA",
+              "CROSS B2 > B7  (gives ground: backs 0.9 m at 0.5 m/s)  TURN -60  (shoulder to DUR)"
+            ],
+            [
+              "1:35",
+              "DUR",
+              "HOLD D7  LOOK BEA"
+            ]
+          ],
+          "paths": [
+            [
+              "DUR",
+              [
+                "D3",
+                "W8",
+                "D7"
+              ]
+            ],
+            [
+              "BEA",
+              [
+                "B2",
+                "B7"
+              ]
+            ]
+          ],
+          "uses": [
+            "piece.desk",
+            "light.winter_morning"
+          ]
+        },
+        {
+          "n": "The purple slip",
+          "t": "1:40",
+          "tension": 8,
+          "power": "D",
+          "cue": "Her hand goes to the hidden pocket. A sliver of purple shows.",
+          "action": "Half turned away from him, Beatrice's hand goes to a hidden pocket in her bodice, and the corner of a purple envelope shows above its edge.\nDurand is close enough to see it. He knows that paper.\nShe feels him see it, turns the movement into a reach for her bag, and draws out a beige envelope with his name across it.",
+          "moves": [
+            [
+              "1:40",
+              "BEA",
+              "REACH pocket (bodice, left)  HOLD 1s"
+            ],
+            [
+              "1:41",
+              "DUR",
+              "LOOK pocket"
+            ],
+            [
+              "1:41",
+              "FEL",
+              "LOOK DUR"
+            ],
+            [
+              "1:43",
+              "BEA",
+              "REACH bag  HANDLE envelope (beige)"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.purple_envelope_bea",
+            "prop.bag_bea",
+            "prop.beige_envelope",
+            "ward.beatrice_xmas",
+            "ward.beatrice_pocket"
+          ]
+        },
+        {
+          "n": "The note and the threat",
+          "t": "1:46",
+          "tension": 9,
+          "power": "B",
+          "cue": "\"Your note! Seven thousand, five hundred pounds.\" / the threat",
+          "action": "She turns round on him with the paper held up. Seven thousand, five hundred pounds. The turn is the flip.\nShe comes after him with it, and he backs away round the end of his own desk until it is between them and the window is at his back.\nShe puts the note away, lays both hands flat on his desk, and does not move again. The threat comes out level and unhurried. Durand has nowhere left to go.",
+          "moves": [
+            [
+              "1:46",
+              "BEA",
+              "TURN to DUR  (the flip)  HANDLE note (unfold, hold up)"
+            ],
+            [
+              "1:47",
+              "BEA",
+              "CROSS B7 > B9a > B3  measured  (pursues)  STOP B3  facing 180"
+            ],
+            [
+              "1:50",
+              "DUR",
+              "LOOK note  then LOOK BEA"
+            ],
+            [
+              "1:54",
+              "BEA",
+              "HANDLE note (away to bag)"
+            ],
+            [
+              "1:55",
+              "BEA",
+              "LEAN desk  hands flat  HOLD to 2:20"
+            ],
+            [
+              "1:55",
+              "DUR",
+              "HOLD D4  (window at his back)"
+            ],
+            [
+              "1:47",
+              "DUR",
+              "CROSS D7 > W6b  (gives ground: backs off, facing BEA)"
+            ],
+            [
+              "1:49",
+              "DUR",
+              "TURN 180  CROSS W6b > W6 > W9 > D4  brisk  (round his desk)"
+            ],
+            [
+              "1:53",
+              "DUR",
+              "TURN to BEA  STOP D4  facing 10"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "B7",
+                "B9a",
+                "B3"
+              ]
+            ],
+            [
+              "DUR",
+              [
+                "D7",
+                "W6b",
+                "W6",
+                "W9",
+                "D4"
+              ]
+            ]
+          ],
+          "uses": [
+            "prop.note",
+            "prop.beige_envelope",
+            "piece.desk"
+          ]
+        },
+        {
+          "n": "The exit",
+          "t": "2:20",
+          "tension": 6,
+          "power": "B",
+          "cue": "\"Now. Convince those clients you stole...\" / Beatrice goes.",
+          "action": "\"Now.\" She straightens, turns, and walks out at the pace she came in.\nShe does not look back.\nPercella watches her all the way to the door.",
+          "moves": [
+            [
+              "2:20",
+              "BEA",
+              "TURN 0"
+            ],
+            [
+              "2:20",
+              "PER",
+              "LOOK BEA (tracks to door)"
+            ],
+            [
+              "2:20",
+              "DUR",
+              "HOLD D4"
+            ],
+            [
+              "2:21",
+              "BEA",
+              "CROSS B3 > W3 > door  measured"
+            ],
+            [
+              "2:27",
+              "BEA",
+              "EXIT door"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "B3",
+                "W3",
+                "door"
+              ]
+            ]
+          ],
+          "exits": [
+            "BEA"
+          ],
+          "uses": [
+            "piece.door"
+          ]
+        },
+        {
+          "n": "Alone",
+          "t": "2:28",
+          "tension": 5,
+          "power": "G",
+          "cue": "Durand stands at the window a long moment. Then he unlocks a lower drawer.",
+          "action": "Durand goes back to the window and stands there a long time.\nThen he sits at his desk, unlocks the lowest drawer, and lays out what it keeps: a framed portrait of a young woman, laughing, mid-spin in a half-finished gown; a bottle of champagne; three glasses.\nFelicity has come to stand at his shoulder. \"Why three glasses?\"\nHe fills two, sets one beside the portrait, raises the other, and drinks it down. He pours again and drinks that too.",
+          "moves": [
+            [
+              "2:28",
+              "DUR",
+              "CROSS D4 > D5  slow  HOLD 8s  LOOK window"
+            ],
+            [
+              "2:38",
+              "DUR",
+              "CROSS D5 > D6  SIT chair  facing 0"
+            ],
+            [
+              "2:40",
+              "DUR",
+              "LEAN left  HANDLE key  HANDLE drawer (open)"
+            ],
+            [
+              "2:42",
+              "FEL",
+              "CROSS F2 > F3  slow  LOOK drawer"
+            ],
+            [
+              "2:44",
+              "DUR",
+              "PLACE portrait @desk  PLACE bottle  PLACE glass x3"
+            ],
+            [
+              "2:50",
+              "PAT",
+              "CROSS P2 > P4  slow  LOOK DUR"
+            ],
+            [
+              "2:50",
+              "PER",
+              "CROSS R2 > W11 > R4  slow  LOOK DUR"
+            ],
+            [
+              "2:53",
+              "DUR",
+              "HANDLE bottle (pour x2)  PLACE glass @portrait"
+            ],
+            [
+              "3:00",
+              "DUR",
+              "HANDLE glass (drink)  HANDLE bottle (pour)  HANDLE glass (drink)"
+            ]
+          ],
+          "paths": [
+            [
+              "DUR",
+              [
+                "D4",
+                "D5",
+                "D6"
+              ]
+            ],
+            [
+              "FEL",
+              [
+                "F2",
+                "F3"
+              ]
+            ],
+            [
+              "PAT",
+              [
+                "P2",
+                "P4"
+              ]
+            ],
+            [
+              "PER",
+              [
+                "R2",
+                "W11",
+                "R4"
+              ]
+            ]
+          ],
+          "uses": [
+            "piece.desk",
+            "piece.desk_chair",
+            "prop.drawer_key",
+            "prop.portrait",
+            "prop.champagne",
+            "prop.flutes"
+          ]
+        },
+        {
+          "n": "The envelopes",
+          "t": "3:10",
+          "tension": 7,
+          "power": "G",
+          "cue": "He holds them to the candle, and his hand stops an inch short.",
+          "action": "From beneath the portrait he lifts a small stack of purple envelopes, addressed in a woman's hand. He holds them to the candle without looking at them.\nHis hand stops an inch short. He forces it. The corner catches, and for one heartbeat his shoulders fall.\nThen he sees her picture. He pinches the flame out with his bare fingers, smooths the scorched corner flat, refolds each letter along its old creases, and lays them back exactly where they were.\nFelicity watches his fingers the whole time.",
+          "moves": [
+            [
+              "3:10",
+              "DUR",
+              "HANDLE envelopes (from drawer)"
+            ],
+            [
+              "3:10",
+              "FEL",
+              "HOLD F3  LOOK DUR (hands)"
+            ],
+            [
+              "3:14",
+              "DUR",
+              "TURN right  REACH candle  HOLD 2s"
+            ],
+            [
+              "3:18",
+              "DUR",
+              "REACH candle (corner catches)  HOLD 1s"
+            ],
+            [
+              "3:18",
+              "FX",
+              "envelope corner catches"
+            ],
+            [
+              "3:21",
+              "DUR",
+              "LOOK portrait"
+            ],
+            [
+              "3:22",
+              "DUR",
+              "HANDLE flame (pinch out)"
+            ],
+            [
+              "3:24",
+              "DUR",
+              "HANDLE envelopes (smooth, refold)"
+            ],
+            [
+              "3:30",
+              "DUR",
+              "PLACE envelopes @drawer  HANDLE drawer (close)"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.purple_envelopes",
+            "prop.candle",
+            "fx.candle_burn",
+            "prop.portrait"
+          ]
+        },
+        {
+          "n": "The mirror and the verdict",
+          "t": "3:35",
+          "tension": 4,
+          "power": "G",
+          "cue": "The mirror fogs from the inside. / \"Well. There's a nasty piece of work.\" / They walk through it.",
+          "action": "Across the room, the mirror clouds from the inside, as though someone behind it had breathed on the glass. Durand is facing it and sees nothing.\nPatsy pronounces him a nasty piece of work. Felicity doesn't answer. Percella has already moved on, to Beatrice's stays and the dress nobody has made yet.\nThey cross the room, straight through his line of sight, and into the mirror. Felicity goes last, and looks back at him once.",
+          "moves": [
+            [
+              "3:35",
+              "FX",
+              "mirror fogs from inside"
+            ],
+            [
+              "3:35",
+              "DUR",
+              "HOLD D6 seated  facing 0"
+            ],
+            [
+              "3:40",
+              "PAT",
+              "HOLD P4  LOOK DUR"
+            ],
+            [
+              "3:45",
+              "PER",
+              "HOLD R4  LOOK PAT"
+            ],
+            [
+              "3:55",
+              "PER",
+              "CROSS R4 > W4 > mirror  measured  PASS THROUGH mirror"
+            ],
+            [
+              "3:56",
+              "PAT",
+              "CROSS P4 > W4 > mirror  measured  PASS THROUGH mirror"
+            ],
+            [
+              "3:57",
+              "FEL",
+              "CROSS F3 > W7 > W4  TURN to DUR  LOOK DUR"
+            ],
+            [
+              "4:02",
+              "FEL",
+              "CROSS W4 > mirror  PASS THROUGH mirror"
+            ]
+          ],
+          "paths": [
+            [
+              "PER",
+              [
+                "R4",
+                "W4",
+                "mirror"
+              ]
+            ],
+            [
+              "PAT",
+              [
+                "P4",
+                "W4",
+                "mirror"
+              ]
+            ],
+            [
+              "FEL",
+              [
+                "F3",
+                "W7",
+                "W4",
+                "mirror"
+              ]
+            ]
+          ],
+          "exits": [
+            "PER",
+            "PAT",
+            "FEL"
+          ],
+          "uses": [
+            "piece.mirror",
+            "fx.mirror_fog",
+            "fx.mirror_pass"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Deferred until the unzip is finished: Percella and Felicity are 30 cm apart coming through the panel at 0:02.5. Fix by staggering the entries; this re-times the unzip.",
+        "Pursuit pattern: whoever is losing drifts away, the winner follows, and each change of power lands on a turn (beats 4, 5, 6, 9). The threat speech is still delivered completely still.",
+        "The ghosts stand in a line out of the way of the coverage: south-west of Beatrice and Durand for beats 2-5, north of the desk for beats 6-10. Shoot from the same side of the action as the line (the camera side) and they stay out of the two-shots and over-the-shoulders.",
+        "Beat 1 is short (12 s) for three ghosts to snoop. It can be lengthened by pushing every later time back; say by how much.",
+        "Do the ghosts show in mirrors? It becomes a rule for the whole film.",
+        "Hang the mirror as a pier glass (about 30 to 230 cm) so the ghosts can walk through it.",
+        "Durand sits for the drawer here; he could kneel instead.",
+        "Written from draft 32c; check against 32d."
+      ],
+      "coverage": {
+        "status": "first pass",
+        "filmback": "23.76 x 9.94 mm (2.39:1), 24 fps",
+        "style": [
+          "The camera is the fourth ghost: it watches with them, from their side of the room.",
+          "The camera moves only when the people move. It travels with the pursuit and is locked off whenever someone holds their ground.",
+          "Each change of power lands on a turn, and the turn is played into a single: whoever takes the power turns into their own close shot.",
+          "Lenses tighten as the tension rises: 28 mm wides, 35 mm two-shot, 50 mm over-the-shoulders, 75 mm singles, 85 mm for the threat. After Beatrice leaves, back to the wide and stillness.",
+          "The ghosts appear in the masters and in their own reverse, never in the two-shot or the over-the-shoulders.",
+          "Durand alone is shot from a distance first; the camera only comes close when his hands do something."
+        ],
+        "lines": [
+          {
+            "beats": [
+              1,
+              1
+            ],
+            "side": null,
+            "note": "No axis yet. The ghosts roam; the camera follows them."
+          },
+          {
+            "beats": [
+              2,
+              5
+            ],
+            "side": "GL1",
+            "note": "Beatrice and Durand in the middle of the room and at the cloth. Cameras stay on the ghosts' side (south-west)."
+          },
+          {
+            "beats": [
+              6,
+              10
+            ],
+            "side": "GL2",
+            "note": "The fight moves to the desk. Cameras stay on the north side with the ghosts' second line."
+          },
+          {
+            "beats": [
+              11,
+              13
+            ],
+            "side": null,
+            "note": "Durand alone, facing the mirror. No dialogue axis; the ghosts close in."
+          }
+        ],
+        "setups": [
+          {
+            "id": "A010",
+            "name": "Master over the ghosts",
+            "type": "fixed",
+            "camera": "CAM_A_010_WideDoor",
+            "size": "WS",
+            "lens": 28,
+            "pos": [
+              -300,
+              -130,
+              155
+            ],
+            "move": "Locked off.",
+            "frames": "The ghosts' line in the foreground as silhouettes; the door, the couch, Beatrice and Durand beyond.",
+            "yaw": 43.8,
+            "pitch": -2
+          },
+          {
+            "id": "A015",
+            "name": "Ghost tour",
+            "type": "fixed",
+            "size": "WS",
+            "lens": 24,
+            "pos": [
+              -240,
+              400,
+              170
+            ],
+            "look": [
+              -300,
+              40,
+              130
+            ],
+            "move": "Slow pan left to right: from the panel as they come through, across the desk, to Patsy at the cloth.",
+            "frames": "Percella reading the ledger passes close to the lens."
+          },
+          {
+            "id": "A016",
+            "name": "The cat turn",
+            "type": "single",
+            "on": [
+              "PAT",
+              "PER",
+              "FEL"
+            ],
+            "toward": "door",
+            "size": "MCU",
+            "lens": 50,
+            "dist": 150,
+            "move": "Locked off. Three quick shots cut together.",
+            "frames": "Each ghost's head snapping round to the door."
+          },
+          {
+            "id": "A020",
+            "name": "Desk wide",
+            "type": "fixed",
+            "camera": "CAM_A_020_WideDesk",
+            "size": "WS",
+            "lens": 28,
+            "pos": [
+              300,
+              200,
+              155
+            ],
+            "move": "Locked off.",
+            "frames": "Desk, chair, window and the panel.",
+            "yaw": -156.4,
+            "pitch": -3
+          },
+          {
+            "id": "A030",
+            "name": "Desk to mirror",
+            "type": "fixed",
+            "camera": "CAM_A_030_DeskMirror",
+            "size": "MWS",
+            "lens": 28,
+            "pos": [
+              -320,
+              -180,
+              160
+            ],
+            "move": "Locked off.",
+            "frames": "Durand's back and desk in the foreground, the mirror across the room.",
+            "yaw": 0,
+            "pitch": -2,
+            "note": "Position approximate: the existing camera's transform wins."
+          },
+          {
+            "id": "A040",
+            "name": "Travelling two-shot",
+            "type": "two_shot",
+            "on": [
+              "BEA",
+              "DUR"
+            ],
+            "size": "MS 2-shot",
+            "lens": 35,
+            "dist": 220,
+            "move": "Steadicam: travels with the pursuit, keeping both in frame; settles when they stop.",
+            "frames": "Both, profile to three-quarter; the gap between them is the story."
+          },
+          {
+            "id": "A050",
+            "name": "Over Beatrice onto Durand",
+            "type": "ots",
+            "over": "BEA",
+            "onto": "DUR",
+            "size": "MCU OTS",
+            "lens": 50,
+            "behind": 60,
+            "offset": 35,
+            "move": "Locked off; reset at each new stop.",
+            "frames": "Beatrice's shoulder and the back of her head frame Durand."
+          },
+          {
+            "id": "A051",
+            "name": "Over Durand onto Beatrice",
+            "type": "ots",
+            "over": "DUR",
+            "onto": "BEA",
+            "size": "MCU OTS",
+            "lens": 50,
+            "behind": 60,
+            "offset": 35,
+            "move": "Locked off; reset at each new stop.",
+            "frames": "Durand's shoulder frames Beatrice."
+          },
+          {
+            "id": "A060",
+            "name": "Beatrice single",
+            "type": "single",
+            "on": [
+              "BEA"
+            ],
+            "toward": "DUR",
+            "size": "MCU, CU in beat 9",
+            "lens": 75,
+            "dist": 200,
+            "move": "Locked off; a slow push-in to 85 mm through the threat.",
+            "frames": "Eyeline just off lens, toward Durand."
+          },
+          {
+            "id": "A061",
+            "name": "Durand single",
+            "type": "single",
+            "on": [
+              "DUR"
+            ],
+            "toward": "BEA",
+            "size": "MCU",
+            "lens": 75,
+            "dist": 200,
+            "move": "Locked off.",
+            "frames": "In beats 6 and 9 the window is behind him: backlit."
+          },
+          {
+            "id": "A062",
+            "name": "Felicity close",
+            "type": "single",
+            "on": [
+              "FEL"
+            ],
+            "toward": "DUR",
+            "size": "CU",
+            "lens": 85,
+            "dist": 170,
+            "move": "Locked off.",
+            "frames": "Her eyes on his hands."
+          },
+          {
+            "id": "A070",
+            "name": "Durand's escape",
+            "type": "follow",
+            "on": [
+              "DUR"
+            ],
+            "size": "MS to WS",
+            "lens": 28,
+            "dist": 250,
+            "move": "Tracks alongside him to the window; the ghosts part through the frame; lands on the wide with Beatrice following.",
+            "frames": "Durand walking away from her."
+          },
+          {
+            "id": "A080",
+            "name": "Ghost line reverse",
+            "type": "fixed_on",
+            "on": [
+              "PAT",
+              "PER",
+              "FEL"
+            ],
+            "size": "MS 3-shot",
+            "lens": 40,
+            "dist": 260,
+            "move": "Locked off.",
+            "frames": "The three ghosts side by side watching, like a jury."
+          },
+          {
+            "id": "A090",
+            "name": "Insert: the hidden pocket",
+            "type": "insert",
+            "prop": "prop.purple_envelope_bea",
+            "lens": 100,
+            "move": "Locked off.",
+            "frames": "The pocket as a detail of the bodice. Her fingers slip into it, and the corner of the purple envelope shows above the bound edge.",
+            "size": "Insert"
+          },
+          {
+            "id": "A095",
+            "name": "Insert: what Durand sees",
+            "type": "insert",
+            "prop": "prop.purple_envelope_bea",
+            "size": "Insert, his point of view",
+            "lens": 135,
+            "move": "Locked off; a slight push-in.",
+            "frames": "From his eyeline: the sliver of purple at her bodice, then her hand covering it as she turns to the bag."
+          },
+          {
+            "id": "A091",
+            "name": "Insert: the note",
+            "type": "insert",
+            "prop": "prop.note",
+            "lens": 100,
+            "move": "Locked off.",
+            "frames": "Seven thousand, five hundred pounds, held up.",
+            "size": "Insert"
+          },
+          {
+            "id": "A092",
+            "name": "Insert: the drawer",
+            "type": "insert",
+            "prop": "prop.portrait",
+            "lens": 100,
+            "move": "Locked off; one shot per object.",
+            "frames": "The key; the drawer opening; the portrait; three glasses set out.",
+            "size": "Insert"
+          },
+          {
+            "id": "A093",
+            "name": "Insert: the envelopes and the candle",
+            "type": "insert",
+            "prop": "prop.purple_envelopes",
+            "lens": 100,
+            "move": "Locked off.",
+            "frames": "The corner at the flame; it catches; his fingers pinch it out; the scorch smoothed flat.",
+            "size": "Insert"
+          },
+          {
+            "id": "A094",
+            "name": "Insert: the mirror fogs",
+            "type": "insert",
+            "prop": "piece.mirror",
+            "lens": 50,
+            "move": "Locked off.",
+            "frames": "The glass clouding from the inside.",
+            "size": "Insert"
+          }
+        ],
+        "cut": [
+          {
+            "beat": 1,
+            "shots": [
+              "A015",
+              "A020"
+            ],
+            "note": "The tour of the room, then Felicity at the drawer and the window."
+          },
+          {
+            "beat": 2,
+            "shots": [
+              "A010",
+              "A016",
+              "A010"
+            ],
+            "note": "The door bangs open over the ghosts' shoulders; three quick turns; they line up as Durand rises."
+          },
+          {
+            "beat": 3,
+            "shots": [
+              "A040",
+              "A050",
+              "A051",
+              "A080"
+            ],
+            "note": "The two-shot carries the pursuit; over-the-shoulders for the lines; Percella leaning out of the line."
+          },
+          {
+            "beat": 4,
+            "shots": [
+              "A010",
+              "A040"
+            ],
+            "note": "The staff go in the master; the two-shot picks up as he turns on her and she walks to the cloth."
+          },
+          {
+            "beat": 5,
+            "shots": [
+              "A051",
+              "A060",
+              "A061"
+            ],
+            "note": "Her back to him at the cloth; she turns into her own close shot (the flip); his smile goes."
+          },
+          {
+            "beat": 6,
+            "shots": [
+              "A070",
+              "A020",
+              "A061"
+            ],
+            "note": "Travel with his escape through the ghosts; the wide as she follows; he turns at the window, backlit (the flip)."
+          },
+          {
+            "beat": 7,
+            "shots": [
+              "A050",
+              "A060"
+            ],
+            "note": "He comes after her round the desk; play \"She died asking for you\" on her, not looking at him."
+          },
+          {
+            "beat": 8,
+            "shots": [
+              "A090",
+              "A061",
+              "A095",
+              "A080"
+            ],
+            "note": "The pocket in close-up: her fingers go in, the purple corner shows. His eyes find it. What he sees: the purple, then her hand covering it. Felicity sees him see it."
+          },
+          {
+            "beat": 9,
+            "shots": [
+              "A060",
+              "A091",
+              "A020",
+              "A061",
+              "A060"
+            ],
+            "note": "She turns into her single with the note (the flip); the chase round the desk in the wide; him pinned against the window; push in on her through the threat."
+          },
+          {
+            "beat": 10,
+            "shots": [
+              "A020",
+              "A080"
+            ],
+            "note": "She walks out in the wide; Percella watches her go."
+          },
+          {
+            "beat": 11,
+            "shots": [
+              "A020",
+              "A092",
+              "A030"
+            ],
+            "note": "Durand alone at the window, a long hold; the drawer in inserts; Felicity arrives at his shoulder."
+          },
+          {
+            "beat": 12,
+            "shots": [
+              "A093",
+              "A061",
+              "A062"
+            ],
+            "note": "The envelopes at the candle; his shoulders fall; Felicity watching his fingers."
+          },
+          {
+            "beat": 13,
+            "shots": [
+              "A094",
+              "A030"
+            ],
+            "note": "The mirror fogs; the ghosts walk into it; Felicity looks back."
+          }
+        ]
+      },
+      "start_facing": {
+        "DUR": "MGR",
+        "MGR": "DUR"
+      }
+    },
+    {
+      "id": "fenwick_b",
+      "title": "Scene B: the stones",
+      "slug": "INT. FENWICK OFFICE - SAME DAY",
+      "set": "fenwick_office",
+      "when": "The following spring, the day the shop window is smashed; daytime",
+      "status": "first pass",
+      "summary": "Beatrice storms in with the stones, breaks his window and nearly strikes him. Durand confesses the plan, the notes, the bargain with Mavious, and offers her New York at the price of Mary.",
+      "cast": [
+        "BEA",
+        "DUR",
+        "ART",
+        "MGR",
+        "PAT",
+        "PER",
+        "FEL"
+      ],
+      "uses": [
+        "set.fenwick_office",
+        "light.spring_day",
+        "piece.panelling",
+        "piece.door",
+        "piece.couch",
+        "piece.rug",
+        "piece.cloth_bolts",
+        "dress.sconces",
+        "dress.drinks_tray",
+        "ward.beatrice_spring",
+        "ward.durand_spring",
+        "ward.ghosts_1907",
+        "ward.staff"
+      ],
+      "marks": {
+        "DB0": [
+          -270,
+          -160
+        ],
+        "AB0": [
+          -20,
+          -30
+        ],
+        "MB0": [
+          120,
+          -330
+        ],
+        "BB1": [
+          150,
+          150
+        ],
+        "BB2": [
+          -50,
+          -80
+        ],
+        "DB1": [
+          -40,
+          40
+        ],
+        "DB2": [
+          -30,
+          -110
+        ],
+        "PB": [
+          260,
+          0
+        ],
+        "RB": [
+          220,
+          -260
+        ],
+        "FB": [
+          -80,
+          280
+        ]
+      },
+      "start": {
+        "DUR": "DB0",
+        "ART": "AB0",
+        "MGR": "MB0"
+      },
+      "beats": [
+        {
+          "n": "The storm in",
+          "t": "0:00",
+          "tension": 7,
+          "power": "B",
+          "cue": "BEATRICE storms into Durand's office, holding two large stones.",
+          "action": "The door flies open. Beatrice comes in with a stone in each hand; one of them is dark with Tristanna's blood.\nDurand is behind his desk with a drink in his hand. Arthur stands in front of the desk with papers; the production manager is over by the cloth.\nThe three ghosts come in through the door behind her, a step too late to be part of her entrance.",
+          "moves": [
+            [
+              "0:00",
+              "BEA",
+              "ENTER door > BB1  brisk  STOP BB1  facing -150"
+            ],
+            [
+              "0:00",
+              "DUR",
+              "HOLD DB0 standing  HANDLE glass"
+            ],
+            [
+              "0:01",
+              "ART",
+              "HOLD AB0  TURN to BEA"
+            ],
+            [
+              "0:01",
+              "MGR",
+              "HOLD MB0  TURN to BEA"
+            ],
+            [
+              "0:02",
+              "PAT",
+              "ENTER door > PB  measured"
+            ],
+            [
+              "0:02",
+              "PER",
+              "ENTER door > RB  measured"
+            ],
+            [
+              "0:03",
+              "FEL",
+              "ENTER door > FB  measured  LOOK DUR"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "door",
+                "BB1"
+              ]
+            ],
+            [
+              "PAT",
+              [
+                "door",
+                "PB"
+              ]
+            ],
+            [
+              "PER",
+              [
+                "door",
+                "RB"
+              ]
+            ],
+            [
+              "FEL",
+              [
+                "door",
+                "FB"
+              ]
+            ]
+          ],
+          "uses": [
+            "char.beatrice",
+            "char.durand",
+            "extra.arthur",
+            "extra.manager",
+            "char.patsy",
+            "char.percella",
+            "char.felicity",
+            "prop.stones",
+            "prop.tumbler",
+            "piece.door",
+            "fx.door_ghosts",
+            "dress.ledgers"
+          ]
+        },
+        {
+          "n": "Out",
+          "t": "0:05",
+          "tension": 8,
+          "power": "B",
+          "cue": "\"Out! Sling your hook!\" / She throws the stone without blood through the window.",
+          "action": "\"Out!\" Arthur and the manager look to Durand.\nBefore he can answer, Beatrice throws the clean stone the length of the room. It goes past Durand's shoulder and through the window behind him, and the glass falls outward into the street.\n\"I said out! Now!\" They go. Durand finishes his drink.",
+          "moves": [
+            [
+              "0:05",
+              "ART",
+              "LOOK DUR"
+            ],
+            [
+              "0:05",
+              "MGR",
+              "LOOK DUR"
+            ],
+            [
+              "0:07",
+              "BEA",
+              "HANDLE stone (clean)  throw > window"
+            ],
+            [
+              "0:08",
+              "FX",
+              "window shatters outward"
+            ],
+            [
+              "0:08",
+              "DUR",
+              "HOLD DB0  (does not turn)"
+            ],
+            [
+              "0:10",
+              "ART",
+              "CROSS AB0 > W3 > door  brisk  EXIT door"
+            ],
+            [
+              "0:10",
+              "MGR",
+              "CROSS MB0 > W4 > door  brisk  EXIT door"
+            ],
+            [
+              "0:14",
+              "DUR",
+              "HANDLE glass (drink, finish)"
+            ]
+          ],
+          "paths": [
+            [
+              "ART",
+              [
+                "AB0",
+                "W3",
+                "door"
+              ]
+            ],
+            [
+              "MGR",
+              [
+                "MB0",
+                "W4",
+                "door"
+              ]
+            ]
+          ],
+          "exits": [
+            "ART",
+            "MGR"
+          ],
+          "uses": [
+            "prop.stones",
+            "piece.window",
+            "fx.window_shatter",
+            "prop.tumbler"
+          ]
+        },
+        {
+          "n": "\"You lunatic!\"",
+          "t": "0:15",
+          "tension": 7,
+          "power": "B",
+          "cue": "\"Give me one reason not to pelt your skull like your boys did Tristanna's.\"",
+          "action": "Beatrice comes down the room to his desk with the bloody stone in her hand.\nDurand calls her a lunatic. She asks him for one reason not to break his skull.\nHe tells her to calm herself. She doesn't.",
+          "moves": [
+            [
+              "0:15",
+              "DUR",
+              "LOOK BEA"
+            ],
+            [
+              "0:16",
+              "BEA",
+              "CROSS BB1 > BB2  measured  STOP BB2  facing 180"
+            ],
+            [
+              "0:20",
+              "BEA",
+              "HANDLE stone (bloodied, held low)"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "BB1",
+                "BB2"
+              ]
+            ]
+          ],
+          "uses": [
+            "prop.stones",
+            "piece.rug"
+          ]
+        },
+        {
+          "n": "The order",
+          "t": "0:25",
+          "tension": 6,
+          "power": "D",
+          "cue": "She drops the magistrates' order on his desk. / \"Society does not look kindly on rebellion.\"",
+          "action": "She takes the magistrates' order from her coat and drops it on his desk. Barred and shuttered within the hour.\nDurand doesn't pick it up. He tells her what society does to rebellion, and how much she has undone in a month.\n\"I saw you standing there.\"",
+          "moves": [
+            [
+              "0:25",
+              "BEA",
+              "REACH coat  HANDLE order  PLACE order @desk"
+            ],
+            [
+              "0:27",
+              "DUR",
+              "LOOK order  then LOOK BEA"
+            ],
+            [
+              "0:30",
+              "DUR",
+              "HOLD DB0"
+            ],
+            [
+              "0:30",
+              "BEA",
+              "HOLD BB2"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.order",
+            "ward.beatrice_spring",
+            "piece.desk"
+          ]
+        },
+        {
+          "n": "The confession",
+          "t": "0:50",
+          "tension": 9,
+          "power": "B",
+          "cue": "\"Of course I was there. I set the whole thing up.\" / She raises the stone.",
+          "action": "\"Of course I was there. I set the whole thing up.\"\nBeatrice raises the stone to strike.\nDurand does not step back.",
+          "moves": [
+            [
+              "0:52",
+              "BEA",
+              "HANDLE stone (raise to strike)  HOLD"
+            ],
+            [
+              "0:52",
+              "DUR",
+              "HOLD DB0  LOOK BEA"
+            ],
+            [
+              "0:52",
+              "FEL",
+              "LOOK DUR"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.stones"
+          ]
+        },
+        {
+          "n": "The stolen goodbye",
+          "t": "1:00",
+          "tension": 8,
+          "power": "D",
+          "cue": "\"But not to injure Tristanna.\" / \"You stole our goodbye!\"",
+          "action": "He meant the boys to break a little glass, so that Cranmoor's men would do nothing worse. She threw the rest away herself by not leaving it alone.\nShe accuses him of the notes: Mavious begged for her, and he put them in his pocket and walked away.\nHe doesn't flinch. He sets his glass down with surgical calm, and admits it. Her arm is shaking.",
+          "moves": [
+            [
+              "1:00",
+              "DUR",
+              "HOLD DB0  LOOK BEA"
+            ],
+            [
+              "1:10",
+              "BEA",
+              "HANDLE stone (raised, trembling)  HOLD"
+            ],
+            [
+              "1:15",
+              "DUR",
+              "PLACE glass @desk"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.tumbler",
+            "prop.stones"
+          ]
+        },
+        {
+          "n": "The Brompton",
+          "t": "1:30",
+          "tension": 9,
+          "power": "D",
+          "cue": "\"I chose the gown. And so did you.\" / \"You needed an excuse not to.\"",
+          "action": "Durand comes round the end of his desk toward her while he gives her the truth: four weeks at a bedside, the Princess's portfolio gone to Marshall and Snelgrove, the gutter.\nEleven notes. There was no lock on that ward.\nHer arm doesn't move. Something behind her face does. \"I have said 'she told me to' every Christmas Eve since.\"",
+          "moves": [
+            [
+              "1:30",
+              "DUR",
+              "CROSS DB0 > W9 > W6 > DB1  slow  STOP DB1  facing -95"
+            ],
+            [
+              "1:30",
+              "BEA",
+              "HOLD BB2  TURN to DUR (tracks him)"
+            ],
+            [
+              "2:05",
+              "BEA",
+              "HANDLE stone (still raised)"
+            ]
+          ],
+          "paths": [
+            [
+              "DUR",
+              [
+                "DB0",
+                "W9",
+                "W6",
+                "DB1"
+              ]
+            ]
+          ],
+          "uses": []
+        },
+        {
+          "n": "The toll-gate",
+          "t": "2:15",
+          "tension": 8,
+          "power": "B",
+          "cue": "\"You merely kept the toll-gate.\" / \"It was never the needle they lacked. It was the door.\"",
+          "action": "He tells her what the Princess's commission cost him: three generations of his family's credit.\nShe gives it back to him: he opened a drawing-room door; the women cut the silk.\nHe answers that thousands of women sew and die in the workhouse. It was never the needle they lacked.",
+          "moves": [
+            [
+              "2:15",
+              "BEA",
+              "HOLD BB2  LOOK DUR"
+            ],
+            [
+              "2:15",
+              "DUR",
+              "HOLD DB1  LOOK BEA"
+            ]
+          ],
+          "paths": [],
+          "uses": []
+        },
+        {
+          "n": "The proposal",
+          "t": "2:45",
+          "tension": 10,
+          "power": "D",
+          "cue": "\"Because I asked Mavious to be my wife.\" / The stone hits the Persian rug.",
+          "action": "\"Because I asked Mavious to be my wife.\"\nThe words hang. The stone drops out of her hand onto the Persian rug with a heavy, dead thud.\nHer price, he says, was that he open every door for McScrooge and Venti, whatever became of her.",
+          "moves": [
+            [
+              "2:45",
+              "DUR",
+              "HOLD DB1  LOOK BEA"
+            ],
+            [
+              "2:48",
+              "BEA",
+              "HANDLE stone (drops) @rug"
+            ],
+            [
+              "2:50",
+              "FEL",
+              "LOOK BEA"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.stones",
+            "piece.rug"
+          ]
+        },
+        {
+          "n": "Fire",
+          "t": "3:05",
+          "tension": 8,
+          "power": "D",
+          "cue": "\"It will be fire.\" / Beatrice sits down. It is his chair, and she does not notice.",
+          "action": "Durand comes closer and tells her what Cranmoor will send next time: not stones, but fire, with the girls inside.\nBeatrice walks round his desk and sits down in the chair behind it. It is his chair. She doesn't notice.\n\"I can protect you.\" \"How?\" He picks the order up off the desk and reads it properly for the first time.",
+          "moves": [
+            [
+              "3:05",
+              "DUR",
+              "CROSS DB1 > DB2  slow  STOP DB2  facing 180"
+            ],
+            [
+              "3:12",
+              "BEA",
+              "CROSS BB2 > W10 > W5 > chair  slow  SIT chair  facing 0"
+            ],
+            [
+              "3:30",
+              "DUR",
+              "HANDLE order (pick up, read)"
+            ]
+          ],
+          "paths": [
+            [
+              "DUR",
+              [
+                "DB1",
+                "DB2"
+              ]
+            ],
+            [
+              "BEA",
+              [
+                "BB2",
+                "W10",
+                "W5",
+                "chair"
+              ]
+            ]
+          ],
+          "uses": [
+            "piece.desk_chair",
+            "prop.order"
+          ]
+        },
+        {
+          "n": "The offer",
+          "t": "3:40",
+          "tension": 7,
+          "power": "D",
+          "cue": "\"Take ship for New York.\" / \"Mary Scottoline remains in London, under contract to my textile house.\"",
+          "action": "They have changed places: she behind his desk, he on the visitor's side holding her order.\nHe offers her passage to New York, and names the conditions: she stays there, she cuts off her sister, and Mary stays in London under contract to him.\n\"Mary?\"",
+          "moves": [
+            [
+              "3:40",
+              "DUR",
+              "HOLD DB2  LOOK BEA"
+            ],
+            [
+              "3:40",
+              "BEA",
+              "HOLD chair seated  LOOK DUR"
+            ],
+            [
+              "4:05",
+              "DUR",
+              "PLACE order @desk"
+            ]
+          ],
+          "paths": [],
+          "uses": [
+            "prop.order"
+          ]
+        },
+        {
+          "n": "The refusal",
+          "t": "4:15",
+          "tension": 6,
+          "power": "B",
+          "cue": "Beatrice stands and begins to walk out. / \"I am not your enemy, Beatrice.\"",
+          "action": "Beatrice stands and walks out without a word.\n\"I am offering you your life and your business!\" She turns back to him at the edge of the rug.\n\"I am not your enemy, Beatrice.\" She goes. The door closes behind her without a sound. The ghosts follow her out.",
+          "moves": [
+            [
+              "4:15",
+              "BEA",
+              "RISE chair"
+            ],
+            [
+              "4:16",
+              "BEA",
+              "CROSS chair > W6 > W3  measured"
+            ],
+            [
+              "4:16",
+              "DUR",
+              "TURN to BEA (tracks her)"
+            ],
+            [
+              "4:20",
+              "BEA",
+              "STOP W3  TURN to DUR"
+            ],
+            [
+              "4:25",
+              "BEA",
+              "CROSS W3 > door  EXIT door"
+            ],
+            [
+              "4:27",
+              "PAT",
+              "CROSS PB > door  EXIT door"
+            ],
+            [
+              "4:27",
+              "PER",
+              "CROSS RB > door  EXIT door"
+            ],
+            [
+              "4:28",
+              "FEL",
+              "LOOK DUR  CROSS FB > door  EXIT door"
+            ]
+          ],
+          "paths": [
+            [
+              "BEA",
+              [
+                "chair",
+                "W6",
+                "W3",
+                "door"
+              ]
+            ],
+            [
+              "PAT",
+              [
+                "PB",
+                "door"
+              ]
+            ],
+            [
+              "PER",
+              [
+                "RB",
+                "door"
+              ]
+            ],
+            [
+              "FEL",
+              [
+                "FB",
+                "door"
+              ]
+            ]
+          ],
+          "exits": [
+            "BEA",
+            "PAT",
+            "PER",
+            "FEL"
+          ],
+          "uses": [
+            "piece.door"
+          ]
+        }
+      ],
+      "open_questions": [
+        "Who are the staff Beatrice orders out? This pass reuses Arthur and the production manager.",
+        "The script doesn't say how the ghosts arrive or leave; this pass has them follow Beatrice in and out through the door.",
+        "The window is intact at the start of the scene and breaks in beat 2, so the set needs both states plus the shatter.",
+        "Written from draft 32c; check against 32d."
+      ],
+      "coverage": {
+        "status": "to do",
+        "style": [],
+        "lines": [],
+        "setups": [],
+        "cut": []
+      },
+      "start_facing": {
+        "DUR": "door",
+        "ART": "DUR",
+        "MGR": "DUR"
+      }
+    }
+  ],
+  "vocabulary_camera": [
+    [
+      "WS / MWS",
+      "Wide, medium-wide: the room or most of it."
+    ],
+    [
+      "MS / MCU / CU",
+      "Medium (waist up), medium close (chest up), close (face)."
+    ],
+    [
+      "2-shot",
+      "Both principals in one frame."
+    ],
+    [
+      "OTS",
+      "Over the shoulder: one character's shoulder in the foreground framing the other."
+    ],
+    [
+      "Insert",
+      "A prop or hand, close."
+    ],
+    [
+      "fixed",
+      "A camera at a set position and aim."
+    ],
+    [
+      "single / ots / two_shot / follow / fixed_on",
+      "Rule-based setups: the camera is placed from where the characters are in that beat, on the camera side of the line."
+    ],
+    [
+      "Camera side",
+      "For each range of beats, the side of the action the cameras stay on (the 180-degree rule). Here it's the ghosts' side, so they stay out of the coverage."
+    ]
+  ]
+}

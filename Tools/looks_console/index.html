@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beatrice — Looks console</title>
+<style>
+  :root { --ink:#1d1b19; --muted:#7a746c; --line:#e4ded6; --bg:#faf8f5; --accent:#7a3b8f; --ok:#2f7d4f; --bad:#b3412f; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { display:flex; align-items:center; gap:12px; padding:10px 18px; border-bottom:1px solid var(--line); background:#fff; position:sticky; top:0; z-index:5; }
+  header h1 { font-size:16px; margin:0 12px 0 0; font-weight:600; }
+  header .sp { flex:1; }
+  .fake { color:var(--bad); font-weight:600; }
+  main { display:grid; grid-template-columns:260px 1fr; min-height:calc(100vh - 50px); }
+  nav { border-right:1px solid var(--line); background:#fff; overflow:auto; }
+  nav button { display:block; width:100%; text-align:left; border:0; border-bottom:1px solid var(--line); background:none; padding:10px 14px; cursor:pointer; font:inherit; }
+  nav button.on { background:#f3ecf6; }
+  nav .n { font-weight:600; }
+  nav .s { color:var(--muted); font-size:12px; }
+  section { padding:18px 24px; overflow:auto; }
+  h2 { margin:0 0 4px; font-size:20px; }
+  h3 { margin:22px 0 8px; font-size:15px; }
+  .muted { color:var(--muted); }
+  textarea { width:100%; min-height:220px; font:12px/1.4 ui-monospace, Consolas, monospace; border:1px solid var(--line); border-radius:6px; padding:8px; background:#fff; }
+  button.b { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 12px; cursor:pointer; font:inherit; }
+  button.b.p { background:var(--accent); color:#fff; border-color:var(--accent); }
+  button.b:disabled { opacity:.5; cursor:default; }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin:8px 0; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:10px; }
+  .grid.tall { grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); }
+  .c { border:2px solid transparent; border-radius:6px; background:#fff; cursor:pointer; padding:3px; position:relative; }
+  .c img { width:100%; display:block; border-radius:4px; background:repeating-conic-gradient(#eee 0 25%, #fff 0 50%) 0 0/16px 16px; }
+  .c .l { font-size:11px; color:var(--muted); padding:2px 2px 0; }
+  .c.chosen { border-color:var(--accent); }
+  .c.chosen::after { content:"chosen"; position:absolute; top:6px; right:6px; background:var(--accent); color:#fff; font-size:11px; padding:1px 6px; border-radius:4px; }
+  .chosenimg { width:160px; border-radius:6px; border:1px solid var(--line); }
+  .vrow { margin:10px 0 16px; }
+  .vrow .vh { font-weight:600; margin-bottom:4px; }
+  #jobs { font-size:12px; }
+  .job { border:1px solid var(--line); background:#fff; border-radius:6px; padding:6px 10px; margin:6px 0; }
+  .st-done { color:var(--ok); } .st-blocked, .st-error { color:var(--bad); } .st-running { color:var(--accent); }
+  pre#log { white-space:pre-wrap; background:#fff; border:1px solid var(--line); border-radius:6px; padding:8px; font-size:12px; max-height:220px; overflow:auto; display:none; }
+  .err { color:var(--bad); }
+  label.chk { display:inline-flex; gap:4px; align-items:center; margin-right:10px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Beatrice — Looks</h1>
+  <span id="fake"></span>
+  <span class="sp"></span>
+  <span id="gitbar"></span>
+</header>
+<main>
+  <nav id="nav"></nav>
+  <section id="main"><p class="muted">Choose a character.</p></section>
+</main>
+<script>
+let S = null, cur = null, costume = null;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const img = p => '/file?p=' + encodeURIComponent(p) + '&t=' + Date.now() % 100000;
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+
+async function refresh() {
+  S = await api('/api/state');
+  $('#fake').innerHTML = S.fake ? '<span class="fake">FAKE images (LOOKS_FAKE=1)</span>' : '';
+  $('#gitbar').innerHTML = S.git
+    ? '<button class="b" onclick="gitPull()">Pull</button> <button class="b p" onclick="gitPush()">Commit &amp; push choices</button>'
+    : '<span class="muted">Not a Git repo here: choices are saved locally only.</span>';
+  renderNav(); if (cur) renderMain();
+}
+
+function progress(p) {
+  const v = p.looks.views || {}; let n = 0;
+  for (const k in v) n += Object.keys(v[k]).length;
+  return (p.looks.face ? 'face chosen' : (p.face_candidates.length ? p.face_candidates.length + ' face candidates' : (p.look.prompt ? 'spec ready' : 'no spec'))) + (n ? ' · ' + n + ' views' : '');
+}
+
+function renderNav() {
+  $('#nav').innerHTML = S.people.map(p =>
+    `<button class="${p.id===cur?'on':''}" onclick="pick('${p.id}')"><div class="n">${esc(p.name)}</div><div class="s">${esc(p.id)} · ${progress(p)}</div></button>`).join('');
+}
+
+function pick(id) { cur = id; costume = null; renderNav(); renderMain(); }
+
+function person() { return S.people.find(p => p.id === cur); }
+
+function renderMain() {
+  const p = person(); if (!p) return;
+  const face = p.looks.face;
+  costume = costume || p.costumes[0].id;
+  const cos = p.costumes.find(c => c.id === costume);
+  const chosenViews = (p.looks.views || {})[costume] || {};
+  const vc = p.view_candidates[costume] || {};
+  const myJobs = S.jobs.filter(j => j.title.includes(p.name)).sort((a,b) => b.started - a.started).slice(0, 4);
+
+  $('#main').innerHTML = `
+    <h2>${esc(p.name)}</h2>
+    <div class="muted">${esc(p.description)}</div>
+
+    <h3>1 · Spec <span class="muted">(catalog <code>look</code>)</span></h3>
+    <div class="muted">prompt (with [FACE]), faces (variation lines), figure (body, posture, hair; porcelain face for ghosts), default_costume.</div>
+    <textarea id="spec">${esc(JSON.stringify(p.look, null, 2))}</textarea>
+    <div class="row"><button class="b" onclick="saveSpec()">Save spec to catalog</button><span id="specmsg"></span></div>
+
+    <h3>2 · Face</h3>
+    <div class="row">
+      <button class="b p" onclick="genFaces()" ${p.look.prompt ? '' : 'disabled'}>Generate ${Math.max(1, (p.look.faces||[]).length)} face candidates</button>
+      <span class="muted">Click a candidate to choose it.</span>
+    </div>
+    ${face ? `<div class="row"><img class="chosenimg" src="${img(face)}"><span class="muted">Chosen: ${esc(p.looks.face_from || '')}</span></div>` : ''}
+    <div class="grid">${p.face_candidates.slice().reverse().map(f => `
+      <div class="c ${p.looks.face_from && f.endsWith('/' + p.looks.face_from) ? 'chosen' : ''}" onclick="chooseFace('${esc(f)}')">
+        <img loading="lazy" src="${img(f)}"><div class="l">${esc(f.split('/').pop())}</div></div>`).join('') || '<span class="muted">No candidates yet.</span>'}
+    </div>
+
+    <h3>3 · Full-body cut-outs</h3>
+    ${face ? '' : '<div class="muted">Choose a face first. The cut-outs are generated from it.</div>'}
+    <div class="row">Costume:
+      <select id="cos" onchange="costume=this.value; renderMain()">${p.costumes.map(c => `<option value="${c.id}" ${c.id===costume?'selected':''}>${esc(c.name)}</option>`).join('')}</select>
+      <span class="muted">${esc(cos.era)} ${esc(cos.costume).slice(0, 140)}</span>
+    </div>
+    <div class="row">${Object.keys(S.views).map(v => `<label class="chk"><input type="checkbox" class="vw" value="${v}" ${chosenViews[v] ? '' : 'checked'}>${v.replace(/_/g,' ')}</label>`).join('')}
+      <label class="chk">per view <input id="pv" type="number" min="1" max="4" value="2" style="width:44px"></label>
+      <button class="b p" onclick="genViews()" ${face ? '' : 'disabled'}>Generate views</button>
+    </div>
+    ${Object.keys(S.views).map(v => `
+      <div class="vrow"><div class="vh">${v.replace(/_/g,' ')} ${chosenViews[v] ? '<span class="st-done">✓</span>' : ''}</div>
+      <div class="grid tall">${(vc[v] || []).slice().reverse().map(f => `
+        <div class="c ${chosenViews[v] && sameName(f, v, p) ? 'chosen' : ''}" onclick="chooseView('${v}','${esc(f)}')">
+          <img loading="lazy" src="${img(f)}"><div class="l">${esc(f.split('/').pop())}</div></div>`).join('') || '<span class="muted">—</span>'}</div></div>`).join('')}
+
+    <h3>Jobs</h3>
+    <div id="jobs">${myJobs.map(j => `<div class="job"><b>${esc(j.title)}</b><br>${j.items.map(i => `<span class="st-${i.status}">${esc(i.label)}: ${i.status}${i.msg ? ' — ' + esc(i.msg) : ''}</span>`).join('<br>')}</div>`).join('') || '<span class="muted">None.</span>'}</div>
+    <h3>Git</h3><pre id="log"></pre>`;
+}
+
+function sameName(f, v, p) { const n = ((p.looks.views_from || {})[costume] || {})[v]; return n && f.endsWith('/' + n); }
+
+async function saveSpec() {
+  let look;
+  try { look = JSON.parse($('#spec').value); } catch (e) { $('#specmsg').innerHTML = '<span class="err">Not valid JSON: ' + esc(e.message) + '</span>'; return; }
+  try { await api('/api/look', {id: cur, look}); $('#specmsg').textContent = 'Saved.'; await refresh(); }
+  catch (e) { $('#specmsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>'; }
+}
+async function genFaces() { try { await api('/api/faces', {id: cur}); await refresh(); } catch (e) { alertBox(e); } }
+async function chooseFace(f) { try { await api('/api/choose_face', {id: cur, file: f}); await refresh(); } catch (e) { alertBox(e); } }
+async function genViews() {
+  const views = [...document.querySelectorAll('.vw:checked')].map(x => x.value);
+  if (!views.length) return;
+  try { await api('/api/views', {id: cur, costume, views, per_view: +$('#pv').value || 2}); await refresh(); } catch (e) { alertBox(e); }
+}
+async function chooseView(v, f) {
+  try { await api('/api/choose_view', {id: cur, costume, view: v, file: f}); await refresh(); } catch (e) { alertBox(e); }
+}
+async function gitPull() { showLog('Pulling…'); try { showLog((await api('/api/git/pull', {})).log); await refresh(); } catch (e) { showLog(e.message); } }
+async function gitPush() {
+  const m = prompt('Commit message', 'Looks: ' + (person() ? person().name : 'update'));
+  if (m === null) return;
+  showLog('Committing…'); try { showLog((await api('/api/git/push', {message: m})).log); } catch (e) { showLog(e.message); }
+}
+function showLog(t) { const l = $('#log'); if (!l) return; l.style.display = 'block'; l.textContent = t; }
+function alertBox(e) { const j = $('#jobs'); if (j) j.insertAdjacentHTML('afterbegin', '<div class="job err">' + esc(e.message) + '</div>'); }
+
+// Poll while jobs are running; don't redraw while the spec is being edited.
+setInterval(async () => {
+  if (!S || !S.jobs.some(j => j.items.some(i => i.status === 'queued' || i.status === 'running'))) return;
+  if (document.activeElement && document.activeElement.id === 'spec') return;
+  await refresh();
+}, 2500);
+refresh();
+</script>
+</body>
+</html>

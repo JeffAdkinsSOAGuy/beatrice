@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Beatrice beat book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=Libre+Franklin:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a working prompt book - calm, exact, nothing decorative
+   IDEA: the stage manager's prompt book: script-page action on one side, blocking notation in the margin, a props list at the back
+   PICTURE: the tension line with its power strip, and a live floor plan of the set showing each beat's moves
+   COLOUR and TYPE: paper white and script black; clay for Beatrice, violet for Durand, jade for the ghosts; Courier Prime for action, Libre Franklin for the tool
+   LAYOUT: scene tabs and the catalog tab on top; chart; beat page left, plan right; key and read-through below */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#141312);--panel:light-dark(#ffffff,#1d1c1a);--ink:light-dark(#1b1a18,#ece9e2);--sub:light-dark(#5d5a54,#b5b1a8);--rule:light-dark(#e3e0d8,#33312d);--plan:light-dark(#f3f0e8,#201f1c);--furn:light-dark(#d9d3c5,#3b3833);--bea:#d85a30;--dur:#6a5fd0;--gho:#1d9e75;--staff:#888780}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.2vw,48px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;margin:0 0 6px;font-weight:600;text-wrap:balance}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+.lede{color:var(--sub);margin:0 0 18px;max-width:72ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;border-bottom:1px solid var(--rule);padding-bottom:12px}
+.tab{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;font:500 15px "Libre Franklin",sans-serif;cursor:pointer}
+.tab[aria-current=page]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{position:relative;height:180px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.strip{display:grid;gap:3px;margin:4px 0 0 30px}
+.strip button{height:44px;border:0;border-radius:4px;font:600 14px "Libre Franklin",sans-serif;cursor:pointer;color:#fff}
+.strip button[aria-pressed=true]{outline:3px solid var(--ink);outline-offset:1px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bea);outline-offset:2px}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--sub);margin:0 0 6px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:28px;margin-top:26px}
+.page,.box{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:22px 24px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--sub);margin-bottom:12px}
+.meta b{color:var(--ink);font-weight:600}
+.action{font:17px/1.6 "Courier Prime",Courier,monospace;margin:0 0 18px;white-space:pre-line}
+.cue{font:italic 15px/1.5 "Courier Prime",Courier,monospace;color:var(--sub);margin:0 0 14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:600;color:var(--sub);font-size:13px;padding:6px 8px 6px 0;border-bottom:1px solid var(--rule)}
+td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{font:14px "Courier Prime",monospace;white-space:pre-wrap}
+td.t{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--sub)}
+.who{display:inline-block;font:600 12px "Libre Franklin",sans-serif;padding:2px 7px;border-radius:4px;color:#fff;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer;min-height:32px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.planfig{position:relative;aspect-ratio:7/9.6}.planfig>svg{position:absolute;inset:0;width:100%;height:100%}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+.btn{min-height:44px;padding:0 16px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);border-radius:8px;font:500 15px "Libre Franklin",sans-serif;cursor:pointer}
+.btn:hover,.tab:hover{border-color:var(--sub)}
+.note{font-size:13px;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
+.vocab td:first-child{font:700 14px "Courier Prime",monospace;white-space:nowrap}
+.read article{border-top:1px solid var(--rule);padding:18px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.read h3{font-size:16px;margin:0 0 6px;font-weight:600}
+.read pre{font:13px/1.5 "Courier Prime",monospace;margin:0;white-space:pre-wrap;color:var(--sub)}
+.qs li{margin-bottom:6px}
+.shots{margin:6px 0 0;padding-left:1.4em}.shots li{margin-bottom:8px}.sid{display:inline-block;font:700 12px 'Courier Prime',monospace;padding:1px 6px;border-radius:4px;background:var(--ink);color:var(--bg);margin-right:6px}.cam td{font-size:14px}
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:20px}
+.count{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;text-align:start;cursor:pointer;color:var(--ink);font:inherit}
+.count b{display:block;font-size:28px;font-weight:600;line-height:1.1;font-variant-numeric:tabular-nums}
+.count span{font-size:13px;color:var(--sub)}
+.count[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+input[type=search],select{min-height:44px;font:16px "Libre Franklin",sans-serif;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink)}
+input[type=search]{flex:1 1 220px}
+.status{font-size:12px;padding:2px 8px;border-radius:4px;white-space:nowrap;background:var(--plan);color:var(--sub)}
+.status.needed{background:light-dark(#fde8dd,#3d2016);color:light-dark(#8a3412,#f3b597)}
+.status.greybox,.status.stand-in{background:light-dark(#eceaf9,#262245);color:light-dark(#3c3489,#c4bff4)}
+.story{font-size:12px;color:var(--bea);white-space:nowrap}
+.id{font:12px "Courier Prime",monospace;color:var(--sub)}
+[hidden]{display:none!important}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.read article{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.strip{margin-left:0}.strip button{font-size:12px}.page,.box{padding:16px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flow-root;border:0;padding:2px 0;padding-inline-start:5.5em}.stack td::before{content:attr(data-l);float:inline-start;width:5em;margin-inline-start:-5.5em;color:var(--sub);font:13px "Libre Franklin",sans-serif}}
+@media(prefers-reduced-motion:no-preference){.mv{stroke-dasharray:6 5;animation:march 1.2s linear infinite}@keyframes march{to{stroke-dashoffset:-22}}}
+</style>
+</head>
+<body>
+<section class="band" style="padding-bottom:0"><div class="wrap">
+<h1 id="title">Beatrice: beat book</h1>
+<p class="lede" id="lede">Each scene in beats: what is seen, written as action, and the physical movement in blocking notation. Nothing here refers to a camera. The catalog indexes every component that has to be built.</p>
+<nav class="tabs" id="tabs" aria-label="Scenes and catalog"></nav>
+<p class="note" id="loadmsg">Loading beatbook.json…</p>
+</div></section>
+
+<div id="sceneView" hidden>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="meta" id="sceneMeta"></div>
+<div class="key"><span><i style="background:var(--ink)"></i>Tension</span><span><i style="background:var(--bea)"></i>Beatrice holds power</span><span><i style="background:var(--dur)"></i>Durand holds power</span><span><i style="background:var(--gho)"></i>The ghosts' beat</span></div>
+<div class="fig"><svg id="curve" role="img" aria-label="Tension by beat"></svg></div>
+<div class="strip" id="strip" role="group" aria-label="Choose a beat"></div>
+<div class="row" style="margin-left:30px"><button class="btn" id="play" type="button" style="min-width:96px">Play</button><input type="range" id="scrub" min="0" step="1" value="0" aria-label="Scene time" style="flex:1 1 240px;accent-color:var(--ink);min-height:44px"><span id="tc" style="font:600 18px 'Courier Prime',monospace;min-width:5ch;font-variant-numeric:tabular-nums">0:00</span><span class="note" id="tcBeat"></span></div>
+<div class="main">
+<div class="page" aria-live="polite">
+<div class="meta" id="meta"></div>
+<p class="cue" id="cue"></p>
+<h2>Visual action</h2>
+<p class="action" id="action"></p>
+<h2>Movement</h2>
+<table class="stack"><thead><tr><th>Time</th><th>Who</th><th>Notation</th></tr></thead><tbody id="moves"></tbody></table>
+<h2 style="margin-top:20px;font-size:16px">Components in this beat</h2>
+<div class="chips" id="uses"></div>
+<h2 style="margin-top:22px;font-size:16px">Coverage</h2>
+<p class="note" id="cutNote" style="margin:0"></p>
+<ol class="shots" id="cut"></ol>
+<div class="row"><button class="btn" id="prev" type="button">Previous beat</button><button class="btn" id="next" type="button">Next beat</button><button class="btn" id="copy1" type="button">Copy this beat's notation</button><span class="note" id="copied" role="status"></span></div>
+</div>
+<div class="box">
+<h2 style="margin-bottom:6px" id="planTitle">Floor plan</h2>
+<p class="note" style="margin:0 0 10px">North up. Faint dot: where a character starts this beat. Solid dot: where they end it. Dashed line: their path.</p>
+<label class="note" style="display:flex;gap:8px;align-items:center;min-height:36px;margin-bottom:6px"><input type="checkbox" id="camsOn" checked style="width:20px;height:20px"> Show this beat's cameras (black)</label>
+<div class="planfig"><svg id="plan" role="img" aria-label="Top-down plan of the set showing this beat's moves"></svg></div>
+</div>
+</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap two">
+<div><h2>Blocking notation</h2><p class="note" style="margin-top:0">One line per action: time, who, verb, then marks or props. Marks are named points on the plan; paths run through them with &gt;.</p><table class="vocab"><tbody id="vocab"></tbody></table></div>
+<div><h2>Open questions</h2><ul class="qs" id="qs"></ul><h2 style="margin-top:22px">Cast</h2><table><tbody id="castT"></tbody></table><div class="row"><button class="btn" id="copyall" type="button">Copy the scene's notation</button><span class="note" id="copied2" role="status"></span></div></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>Camera plan</h2><div id="camPlan"></div></div></section>
+<section class="band read" style="padding-top:0"><div class="wrap"><h2>Read-through</h2><div id="read"></div></div></section>
+</div>
+
+<div id="catView" hidden>
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="counts" id="counts"></div>
+<div class="filters">
+<input type="search" id="q" placeholder="Search: desk, stones, mirror" aria-label="Search the catalog">
+<select id="sceneF" aria-label="Filter by scene"></select>
+<label class="note" style="display:flex;gap:8px;align-items:center;min-height:44px"><input type="checkbox" id="storyF" style="width:20px;height:20px"> Story beats only</label>
+</div>
+<p class="note" id="catNote"></p>
+<table class="stack"><thead><tr><th>Component</th><th>Category</th><th>Where it's used</th><th>Build</th><th>Status</th></tr></thead><tbody id="catT"></tbody></table>
+</div></section>
+</div>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<div class="row" style="border-top:1px solid var(--rule);padding-top:16px">
+<label class="btn" style="position:relative;display:inline-flex;align-items:center;cursor:pointer">Open a beatbook file<input type="file" id="file" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+<span class="note" id="src">Source: beatbook.json, published with this page. The working copy lives on your drive at Previs/beatbook.json.</span>
+</div>
+</div></section>
+
+<script>
+{
+const HEX={B:'#d85a30',D:'#6a5fd0',G:'#1d9e75'};
+const CAT={set:'Sets',character:'Characters',extra:'Extras',wardrobe:'Wardrobe',set_piece:'Set pieces',set_dressing:'Set dressing',prop:'Props',fx:'Effects',lighting:'Lighting',animation:'Animation'};
+const KIND={rug:['none','var(--furn)','4 4'],furniture:['var(--furn)','',''],opening:['var(--bg)','var(--sub)',''],ghost:['var(--gho)','',''],story:['var(--sub)','','']};
+let now=0,timer=null,D=null,view='',sceneIdx=0,sel=0,catFilter='all',col={},cat={},starts=[],ends=[],marks={},set=null;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const letter=s=>s.id.split('_').pop().toUpperCase();
+const hashOf=s=>s.id.replace(/[^A-Za-z0-9]+/g,'-');
+const who=w=>'<span class="who" style="background:'+esc(col[w]||'#555')+'">'+esc(w)+'</span>';
+function load(data,label){
+if(!data||!Array.isArray(data.scenes)||!Array.isArray(data.catalog)){$('loadmsg').textContent='That file is not a beatbook (it needs scenes and catalog).';return;}
+D=data;col={FX:'#5d5a54'};for(const c of D.cast||[])col[c.code]=c.colour;cat={};for(const c of D.catalog)cat[c.id]=c;
+$('title').textContent=(D.project||'Beat book').split(' (')[0]+': beat book';
+$('loadmsg').textContent='';$('loadmsg').hidden=true;
+if(label)$('src').textContent='Source: '+label+'.';
+$('vocab').innerHTML=(D.vocabulary||[]).map(v=>'<tr><td>'+esc(v[0])+'</td><td>'+esc(v[1])+'</td></tr>').join('');
+$('tabs').innerHTML=D.scenes.map(s=>'<button class="tab" type="button" data-h="'+hashOf(s)+'">'+esc(letter(s))+': '+esc(s.title.replace(/^Scene [A-Z]+: /,''))+'</button>').join('')+'<button class="tab" type="button" data-h="catalog">Component catalog</button>';
+$('sceneF').innerHTML='<option value="">All scenes</option>'+D.scenes.map(s=>'<option value="'+esc(s.id)+'">Scene '+esc(letter(s))+'</option>').join('');
+route();}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)location.hash=b.dataset.h;});
+function route(){if(!D)return;const h=location.hash.slice(1);
+if(h==='catalog'){view='catalog';}else{view='scene';const i=D.scenes.findIndex(s=>hashOf(s)===h);sceneIdx=i<0?0:i;}
+[...$('tabs').children].forEach(b=>b.setAttribute('aria-current',(view==='catalog'?b.dataset.h==='catalog':b.dataset.h===hashOf(D.scenes[sceneIdx]))?'page':'false'));
+$('sceneView').hidden=view!=='scene';$('catView').hidden=view!=='catalog';
+if(view==='scene')openScene();else renderCat();}
+window.addEventListener('hashchange',route);
+function openScene(){const s=D.scenes[sceneIdx];set=(D.sets||[]).find(x=>x.id===s.set)||{bounds:[-350,-450,350,450],plan:[],marks:{}};
+marks=Object.assign({},set.marks||{},s.marks||{});
+starts=[];ends=[];let cur=Object.assign({},s.start||{});for(const b of s.beats){starts.push(Object.assign({},cur));for(const [w,ps] of (b.paths||[]))cur[w]=ps[ps.length-1];ends.push(Object.assign({},cur));for(const w of (b.exits||[]))delete cur[w];}
+$('sceneMeta').innerHTML='<span><b>'+esc(s.title)+'</b></span><span>'+esc(s.slug)+'</span><span>'+esc(s.when)+'</span><span>'+esc(s.status)+'</span>';
+$('planTitle').textContent='Floor plan: '+(set.name||s.set);
+$('strip').style.gridTemplateColumns='repeat('+s.beats.length+',minmax(0,1fr))';
+$('strip').innerHTML=s.beats.map((b,i)=>'<button type="button" data-i="'+i+'" aria-label="Beat '+(i+1)+': '+esc(b.n)+'" style="background:'+(HEX[b.power]||'#888')+'">'+(i+1)+'</button>').join('');
+$('qs').innerHTML=(s.open_questions||[]).map(q=>'<li>'+esc(q)+'</li>').join('')||'<li>None.</li>';
+$('castT').innerHTML=(s.cast||[]).map(c=>{const m=(D.cast||[]).find(x=>x.code===c);return '<tr><td>'+who(c)+'</td><td>'+esc(m?m.name:c)+'</td></tr>'}).join('');
+renderCamPlan();
+$('read').innerHTML=s.beats.map((b,i)=>'<article><div><h3>'+(i+1)+'. '+esc(b.n)+' <span class="note">'+esc(b.t)+'</span></h3><p class="action" style="font-size:15px;margin:0">'+esc(b.action)+'</p></div><pre>'+esc(lines(b))+'</pre></article>').join('');
+stop();$('scrub').max=Math.ceil(sceneEnd(s));sel=Math.min(sel,s.beats.length-1);show(sel);}
+$('strip').addEventListener('click',e=>{const t=e.target.closest('button');if(t)show(+t.dataset.i)});
+const sec=t=>{const p=String(t).split(':').map(Number);return p.length>1?p[0]*60+p[1]:p[0]||0};
+const fmt=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+const sceneEnd=s=>Math.max(...s.beats.flatMap(b=>(b.moves||[]).map(m=>sec(m[0])).concat(sec(b.t))))+6;
+const beatAt=(s,x)=>{let k=0;s.beats.forEach((b,i)=>{if(sec(b.t)<=x)k=i});return k};
+function setTime(x,fromBeat){const s=D.scenes[sceneIdx];now=Math.max(0,Math.min(sceneEnd(s),x));$('scrub').value=Math.round(now);$('tc').textContent=fmt(now);const k=beatAt(s,now);$('tcBeat').textContent='Beat '+(k+1)+': '+s.beats[k].n;if(!fromBeat&&k!==sel)show(k,true);else drawCurve();}
+const lines=b=>(b.moves||[]).slice().sort((a,c)=>a[0].localeCompare(c[0])).map(m=>m[0]+'  '+m[1]+'  '+m[2]).join('\n');
+function show(i,fromClock){const s=D.scenes[sceneIdx];sel=Math.max(0,Math.min(s.beats.length-1,i));const b=s.beats[sel];if(!fromClock){stop();setTime(sec(b.t),true);}
+$('meta').innerHTML='<span><b>Beat '+(sel+1)+' of '+s.beats.length+'</b></span><span><b>'+esc(b.n)+'</b></span><span>From '+esc(b.t)+'</span><span>Tension '+esc(b.tension)+'</span><span>'+(b.power==='B'?'Beatrice holds power':b.power==='D'?'Durand holds power':'The ghosts\' beat')+'</span>';
+$('cue').textContent=b.cue||'';$('action').textContent=b.action||'';
+$('moves').innerHTML=(b.moves||[]).slice().sort((a,c)=>a[0].localeCompare(c[0])).map(m=>'<tr><td class="t" data-l="Time">'+esc(m[0])+'</td><td data-l="Who">'+who(m[1])+'</td><td class="n" data-l="Notation">'+esc(m[2])+'</td></tr>').join('');
+$('uses').innerHTML=(b.uses||[]).map(u=>'<button type="button" class="chip" data-id="'+esc(u)+'">'+esc(cat[u]?cat[u].name:u)+'</button>').join('')||'<span class="note">Nothing new.</span>';
+[...$('strip').children].forEach((c,j)=>c.setAttribute('aria-pressed',j===sel));
+renderCut();drawCurve();drawPlan();}
+$('uses').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;$('q').value=c.dataset.id;catFilter='all';location.hash='catalog';});
+function stop(){if(timer){clearInterval(timer);timer=null;}$('play').textContent='Play';}
+$('play').onclick=()=>{if(timer){stop();return;}const s=D.scenes[sceneIdx];if(now>=sceneEnd(s)-0.1)setTime(0);$('play').textContent='Pause';let last=performance.now();timer=setInterval(()=>{const t=performance.now();setTime(now+(t-last)/1000);last=t;if(now>=sceneEnd(D.scenes[sceneIdx]))stop();},200);};
+$('scrub').addEventListener('input',e=>{stop();setTime(+e.target.value);});
+$('prev').onclick=()=>show(sel-1);$('next').onclick=()=>show(sel+1);
+document.addEventListener('keydown',e=>{if(view!=='scene'||e.target.closest('input,select,textarea'))return;if(e.key==='ArrowLeft')show(sel-1);if(e.key==='ArrowRight')show(sel+1);});
+const curve=$('curve');
+function drawCurve(){if(!D||view!=='scene')return;const s=D.scenes[sceneIdx];const W=curve.clientWidth,H=curve.clientHeight;if(!W)return;const L=30,R=12,T=12,Bm=14;const n=s.beats.length;const x=i=>L+(W-L-R)*(i+0.5)/n;const y=v=>T+(H-T-Bm)*(1-v/10);let g='';
+for(let v=0;v<=10;v+=2)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+y(v)+'" y2="'+y(v)+'" stroke="var(--rule)"/><text x="'+(L-8)+'" y="'+(y(v)+4)+'" text-anchor="end" font-size="12" fill="var(--sub)">'+v+'</text>';
+g+='<polyline points="'+s.beats.map((b,i)=>x(i)+','+y(+b.tension||0)).join(' ')+'" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>';
+{const k=beatAt(s,now);const t0=sec(s.beats[k].t),t1=k+1<n?sec(s.beats[k+1].t):sceneEnd(s);const f=Math.max(0,Math.min(1,(now-t0)/Math.max(1,t1-t0)));const px=k+1<n?x(k)+(x(k+1)-x(k))*f:x(k)+(W-R-x(k))*f;g+='<line x1="'+px+'" x2="'+px+'" y1="'+T+'" y2="'+(H-Bm)+'" stroke="var(--bea)" stroke-width="2"/><text x="'+Math.min(px+6,W-40)+'" y="'+(T+12)+'" font-size="12" font-weight="600" fill="var(--bea)">'+fmt(now)+'</text>';}
+g+=s.beats.map((b,i)=>'<circle cx="'+x(i)+'" cy="'+y(+b.tension||0)+'" r="'+(i===sel?7:4.5)+'" fill="'+(HEX[b.power]||'#888')+'" stroke="var(--bg)" stroke-width="2"/>').join('');curve.innerHTML=g;}
+new ResizeObserver(drawCurve).observe(curve);
+const plan=$('plan');
+function drawPlan(){if(!D||view!=='scene')return;const W=plan.clientWidth,H=plan.clientHeight;if(!W)return;const [bx1,by1,bx2,by2]=set.bounds;const pad=24;const sc=Math.min((W-2*pad)/(bx2-bx1),(H-2*pad)/(by2-by1));const cx=(bx1+bx2)/2,cy=(by1+by2)/2;const X=v=>W/2+(v-cx)*sc,Y=v=>H/2-(v-cy)*sc;
+const rect=(r,f,st,da)=>'<rect x="'+X(Math.min(r[0],r[2]))+'" y="'+Y(Math.max(r[1],r[3]))+'" width="'+Math.abs(r[2]-r[0])*sc+'" height="'+Math.abs(r[3]-r[1])*sc+'" fill="'+f+'"'+(st?' stroke="'+st+'" stroke-width="2"':'')+(da?' stroke-dasharray="'+da+'"':'')+'/>';
+let g=rect([bx1,by1,bx2,by2],'var(--plan)','var(--sub)');
+for(const p of set.plan||[]){const k=KIND[p.kind]||KIND.furniture;g+=rect(p.rect,k[0],k[1]||(p.kind==='rug'?'var(--furn)':''),k[2]);}
+for(const p of set.plan||[]){if(!p.label)continue;const r=p.rect;let lx=(r[0]+r[2])/2,ly=(r[1]+r[3])/2,a='middle';if(p.kind==='opening'||p.kind==='ghost'||p.kind==='story'){if(lx>0){lx=r[0]-12;a='end'}else{lx=r[2]+12;a='start'}ly=p.kind==='story'?r[1]-30:r[3]+14;}else if(p.kind==='rug'){ly=r[1]+12;}else{ly=r[1]-22;}
+g+='<text x="'+X(lx)+'" y="'+Y(ly)+'" font-size="12" fill="var(--sub)" text-anchor="'+a+'">'+esc(p.label)+'</text>';}
+const s=D.scenes[sceneIdx],b=s.beats[sel],st=starts[sel],en=ends[sel];
+for(const [w,ps] of (b.paths||[])){const pts=ps.map(m=>marks[m]).filter(Boolean);if(pts.length<2)continue;g+='<path class="mv" d="'+pts.map((p,k)=>(k?'L':'M')+X(p[0])+' '+Y(p[1])).join(' ')+'" fill="none" stroke="'+esc(col[w])+'" stroke-width="2.5" stroke-linecap="round"/>';}
+const moved=new Set((b.paths||[]).map(p=>p[0]));
+for(const w in st){const p=marks[st[w]];if(moved.has(w)&&p)g+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="7" fill="'+esc(col[w])+'" opacity=".3"/>';}
+const occ={};for(const w in en){const p=marks[en[w]];if(!p)continue;const k=occ[en[w]]=(occ[en[w]]||0)+1;const dy=(k-1)*14*(p[1]>300?-1:1);const gone=(b.exits||[]).includes(w);g+='<circle cx="'+X(p[0])+'" cy="'+Y(p[1])+'" r="11" fill="'+esc(col[w])+'" stroke="var(--panel)" stroke-width="2"'+(gone?' opacity=".55"':'')+'/><text x="'+X(p[0])+'" y="'+(Y(p[1])+(p[1]>300?-16:24)+dy)+'" font-size="12" font-weight="600" text-anchor="middle" fill="var(--ink)">'+esc(w)+(gone?' out':'')+'</text>';}
+g+=drawCams(X,Y,sc);plan.innerHTML=g;}
+new ResizeObserver(drawPlan).observe(plan);
+
+const V={sub:(a,b)=>[a[0]-b[0],a[1]-b[1]],add:(a,b)=>[a[0]+b[0],a[1]+b[1]],mul:(a,k)=>[a[0]*k,a[1]*k],len:a=>Math.hypot(a[0],a[1]),norm:a=>{const l=Math.hypot(a[0],a[1])||1;return[a[0]/l,a[1]/l]},rot:(a,deg)=>{const r=deg*Math.PI/180;return[a[0]*Math.cos(r)-a[1]*Math.sin(r),a[0]*Math.sin(r)+a[1]*Math.cos(r)]}};
+const cov=()=>D.scenes[sceneIdx].coverage||{setups:[],cut:[],lines:[],style:[]};
+const setupById=id=>(cov().setups||[]).find(x=>x.id===id);
+function camsFor(st,bi){const P=w=>{const m=(ends[bi]||{})[w]||(starts[bi]||{})[w];return m?marks[m]:(marks[w]||null)};const line=(cov().lines||[]).find(l=>bi+1>=l.beats[0]&&bi+1<=l.beats[1]);const S=line&&line.side?marks[line.side]:null;const out=[];
+if(st.type==='fixed'){const pos=[st.pos[0],st.pos[1]];const aim=st.look?[st.look[0],st.look[1]]:V.add(pos,V.mul([Math.cos((st.yaw||0)*Math.PI/180),Math.sin((st.yaw||0)*Math.PI/180)],300));out.push({pos,aim});}
+else if(st.type==='two_shot'){const a=P(st.on[0]),b=P(st.on[1]);if(a&&b){const mid=V.mul(V.add(a,b),.5);let dir=S?V.norm(V.sub(S,mid)):V.rot(V.norm(V.sub(b,a)),90);out.push({pos:V.add(mid,V.mul(dir,st.dist||220)),aim:mid});}}
+else if(st.type==='ots'){const x=P(st.over),y=P(st.onto);if(x&&y){const u=V.norm(V.sub(x,y));let p=[-u[1],u[0]];if(S&&(p[0]*(S[0]-x[0])+p[1]*(S[1]-x[1]))<0)p=V.mul(p,-1);out.push({pos:V.add(V.add(x,V.mul(u,st.behind||60)),V.mul(p,st.offset||35)),aim:y});}}
+else if(st.type==='single'){for(const w of st.on){const x=P(w);const t=P(st.toward)||marks[st.toward];if(!x||!t)continue;let u=V.norm(V.sub(t,x));let r=V.rot(u,35);if(S){const r2=V.rot(u,-35);const d1=V.len(V.sub(V.add(x,r),S)),d2=V.len(V.sub(V.add(x,r2),S));if(d2<d1)r=r2;}out.push({pos:V.add(x,V.mul(r,st.dist||200)),aim:x,who:w});}}
+else if(st.type==='follow'){const x=P(st.on[0]);if(x){const dir=S?V.norm(V.sub(S,x)):[0,1];out.push({pos:V.add(x,V.mul(dir,st.dist||250)),aim:x});}}
+else if(st.type==='fixed_on'){const pts=st.on.map(P).filter(Boolean);if(pts.length){const c=V.mul(pts.reduce((a,b)=>V.add(a,b),[0,0]),1/pts.length);const others=Object.keys(ends[bi]||{}).filter(w=>!st.on.includes(w)).map(P).filter(Boolean);const o=others.length?V.mul(others.reduce((a,b)=>V.add(a,b),[0,0]),1/others.length):[0,0];out.push({pos:V.add(c,V.mul(V.norm(V.sub(o,c)),Math.min(st.dist||260,0.55*V.len(V.sub(o,c))))),aim:c});}}
+return out;}
+function drawCams(X,Y,sc){if(!$('camsOn').checked)return '';const s=D.scenes[sceneIdx];const c=(cov().cut||[]).find(x=>x.beat===sel+1);if(!c)return '';let g='';const seen=new Set();
+for(const id of c.shots){if(seen.has(id))continue;seen.add(id);const st=setupById(id);if(!st)continue;for(const cam of camsFor(st,sel)){const half=Math.atan(11.88/(st.lens||35));const ang=Math.atan2(cam.aim[1]-cam.pos[1],cam.aim[0]-cam.pos[0]);const L=150;const p1=[cam.pos[0]+Math.cos(ang-half)*L,cam.pos[1]+Math.sin(ang-half)*L],p2=[cam.pos[0]+Math.cos(ang+half)*L,cam.pos[1]+Math.sin(ang+half)*L];
+g+='<path d="M'+X(cam.pos[0])+' '+Y(cam.pos[1])+' L'+X(p1[0])+' '+Y(p1[1])+' L'+X(p2[0])+' '+Y(p2[1])+' Z" fill="var(--ink)" opacity=".12" stroke="var(--ink)" stroke-width="1"/><rect x="'+(X(cam.pos[0])-6)+'" y="'+(Y(cam.pos[1])-6)+'" width="12" height="12" fill="var(--ink)"/><text x="'+(X(cam.pos[0])+9)+'" y="'+(Y(cam.pos[1])-8)+'" font-size="11" font-weight="600" fill="var(--ink)">'+esc(id)+(cam.who?' '+esc(cam.who):'')+'</text>';}}
+return g;}
+function renderCut(){const c=(cov().cut||[]).find(x=>x.beat===sel+1);if(!c){$('cutNote').textContent=(cov().status==='to do'||!(cov().cut||[]).length)?'Coverage for this scene is not planned yet.':'No shots listed for this beat.';$('cut').innerHTML='';return;}
+$('cutNote').textContent=c.note||'';$('cut').innerHTML=c.shots.map(id=>{const st=setupById(id)||{name:id};return '<li><span class="sid">'+esc(id)+'</span><b style="font-weight:600">'+esc(st.name)+'</b> <span class="note">'+esc([st.size,st.lens?st.lens+' mm':''].filter(Boolean).join(', '))+'</span><br><span class="note">'+esc(st.move||'')+' '+esc(st.frames||'')+'</span></li>'}).join('');}
+function renderCamPlan(){const c=cov();if(!(c.setups||[]).length){$('camPlan').innerHTML='<p class="note">Coverage for this scene is not planned yet.</p>';return;}
+const used={};(c.cut||[]).forEach(x=>x.shots.forEach(id=>{(used[id]=used[id]||new Set()).add(x.beat)}));
+$('camPlan').innerHTML='<div class="two"><div><h3 style="font-size:16px;margin:0 0 6px">How the camera behaves</h3><ul class="qs">'+(c.style||[]).map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div><h3 style="font-size:16px;margin:0 0 6px">Camera side, by beats</h3><table><tbody>'+(c.lines||[]).map(l=>'<tr><td class="t">'+l.beats[0]+(l.beats[1]!==l.beats[0]?'-'+l.beats[1]:'')+'</td><td>'+esc(l.note)+'</td></tr>').join('')+'</tbody></table><p class="note">'+esc(c.filmback||'')+'</p></div></div>'+
+'<h3 style="font-size:16px;margin:18px 0 6px">Setups</h3><table class="stack cam"><thead><tr><th>Setup</th><th>Size, lens</th><th>Placement</th><th>Move</th><th>Beats</th></tr></thead><tbody>'+c.setups.map(st=>'<tr><td data-l="Setup"><span class="sid">'+esc(st.id)+'</span><b style="font-weight:600">'+esc(st.name)+'</b>'+(st.camera?'<br><span class="id">'+esc(st.camera)+'</span>':'')+'<br><span class="note">'+esc(st.frames||'')+'</span></td><td data-l="Size">'+esc(st.size||'')+(st.lens?', '+st.lens+' mm':'')+'</td><td data-l="Placement">'+esc(st.type==='fixed'?'Fixed position':st.type==='insert'?'Insert':st.type==='ots'?'Over '+st.over+' onto '+st.onto:st.type==='two_shot'?'Two-shot, camera side':st.type==='single'?'Single on '+st.on.join(', '):st.type==='follow'?'Follows '+st.on.join(', '):'On '+(st.on||[]).join(', '))+'</td><td data-l="Move">'+esc(st.move||'')+'</td><td data-l="Beats" class="t">'+esc([...(used[st.id]||[])].join(', '))+'</td></tr>').join('')+'</tbody></table>';}
+$('camsOn').addEventListener('change',()=>drawPlan());
+const copy=(txt,el)=>{try{navigator.clipboard.writeText(txt).then(()=>$(el).textContent='Copied',()=>$(el).textContent='Copy was blocked here')}catch(err){$(el).textContent='Copy was blocked here'}};
+$('copy1').onclick=()=>{const s=D.scenes[sceneIdx];copy('# '+s.id+' beat '+(sel+1)+': '+s.beats[sel].n+'\n'+lines(s.beats[sel]),'copied');};
+$('copyall').onclick=()=>{const s=D.scenes[sceneIdx];copy('# '+s.title+' ('+s.id+')\n\n'+s.beats.map((b,i)=>'## Beat '+(i+1)+': '+b.n+' ('+b.t+')\n'+lines(b)).join('\n\n'),'copied2');};
+function usage(){const u={};for(const s of D.scenes){const L=letter(s);for(const id of s.uses||[]){(u[id]=u[id]||{});(u[id][s.id]=u[id][s.id]||{L,all:false,beats:[]}).all=true;}s.beats.forEach((b,i)=>{for(const id of b.uses||[]){(u[id]=u[id]||{});(u[id][s.id]=u[id][s.id]||{L,all:false,beats:[]}).beats.push(i+1);}});}return u;}
+function renderCat(){const u=usage();const q=$('q').value.trim().toLowerCase();const sf=$('sceneF').value;const so=$('storyF').checked;
+const byCat={};for(const c of D.catalog)byCat[c.category]=(byCat[c.category]||0)+1;
+$('counts').innerHTML='<button type="button" class="count" data-c="all" aria-pressed="'+(catFilter==='all')+'"><b>'+D.catalog.length+'</b><span>All components</span></button>'+Object.keys(CAT).filter(k=>byCat[k]).map(k=>'<button type="button" class="count" data-c="'+k+'" aria-pressed="'+(catFilter===k)+'"><b>'+byCat[k]+'</b><span>'+CAT[k]+'</span></button>').join('');
+const rows=D.catalog.filter(c=>(catFilter==='all'||c.category===catFilter)&&(!so||c.story)&&(!sf||(u[c.id]&&u[c.id][sf]))&&(!q||(c.id+' '+c.name+' '+c.description+' '+c.build).toLowerCase().includes(q)));
+const needed=rows.filter(c=>c.status==='needed').length;
+$('catNote').textContent=rows.length+' shown. '+needed+' still to be made from scratch; the rest exist as greybox or stand-ins.';
+$('catT').innerHTML=rows.map(c=>{const where=Object.values(u[c.id]||{}).map(x=>x.L+(x.beats.length?(new Set(x.beats).size>1?': beats ':': beat ')+[...new Set(x.beats)].join(', '):'')+(x.all&&!x.beats.length?': whole scene':'')).join('; ');
+return '<tr><td data-l="Item"><b style="font-weight:600">'+esc(c.name)+'</b>'+(c.story?' <span class="story">story beat</span>':'')+'<br><span class="note">'+esc(c.description)+'</span><br><span class="id">'+esc(c.id)+'</span></td><td data-l="Category">'+esc(CAT[c.category]||c.category)+'</td><td data-l="Used">'+esc(where||'Not yet placed')+'</td><td data-l="Build">'+esc(c.build)+'</td><td data-l="Status"><span class="status '+esc(c.status)+'">'+esc(c.status)+'</span></td></tr>';}).join('')||'<tr><td colspan="5" class="note">Nothing matches. Clear the search or pick another category.</td></tr>';}
+$('counts').addEventListener('click',e=>{const b=e.target.closest('.count');if(b){catFilter=b.dataset.c;renderCat();}});
+for(const id of ['q','sceneF','storyF'])$(id).addEventListener('input',()=>{if(D)renderCat();});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{load(JSON.parse(r.result),f.name+', opened from your computer')}catch(err){$('loadmsg').hidden=false;$('loadmsg').textContent='Could not read that file as JSON.';}};r.readAsText(f);});
+fetch('beatbook.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(d=>load(d)).catch(()=>{$('loadmsg').textContent='Could not load beatbook.json. Use "Open a beatbook file" below to load one from your drive.';});
+}
+</script>
+</body>
+</html>
