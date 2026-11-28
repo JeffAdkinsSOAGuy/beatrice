@@ -345,7 +345,28 @@
         "figure": "Medium height (about 168 cm) but carries herself taller: slim and strong, long neck, shoulders back, a regal, poised bearing and cool self-possession; every movement deliberate. Hair swept into a sleek polished Edwardian chignon.",
         "default_costume": "A crisp, perfectly pressed ivory silk blouse with a tall boned lace collar and a jet brooch at the throat, a dark grey wool skirt sweeping to the floor over a straight-front S-bend corset. Edwardian London."
       },
-      "looks": {}
+      "looks": {
+        "face": "Previs/Looks/char.beatrice/face.png",
+        "face_from": "face_01_1.png",
+        "views": {
+          "ward.beatrice_xmas": {
+            "profile_left": "Previs/Looks/char.beatrice/ward.beatrice_xmas/profile_left.png",
+            "back": "Previs/Looks/char.beatrice/ward.beatrice_xmas/back.png",
+            "three_quarter_right": "Previs/Looks/char.beatrice/ward.beatrice_xmas/three_quarter_right.png",
+            "front": "Previs/Looks/char.beatrice/ward.beatrice_xmas/front.png",
+            "three_quarter_left": "Previs/Looks/char.beatrice/ward.beatrice_xmas/three_quarter_left.png"
+          }
+        },
+        "views_from": {
+          "ward.beatrice_xmas": {
+            "profile_left": "profile_left_2.png",
+            "back": "back_1.png",
+            "three_quarter_right": "three_quarter_right_2.png",
+            "front": "front_1.png",
+            "three_quarter_left": "three_quarter_left_2.png"
+          }
+        }
+      }
     },
     {
       "id": "char.durand",
@@ -502,7 +523,10 @@
         "figure": "Slender and quick, full of movement, the hint of a laugh about to break. Hair in a high knot with a short curled fringe across the forehead.",
         "default_costume": "A tight-fitting cuirass bodice of rich jewel-coloured silk, a small high standing collar, narrow fitted sleeves, a row of tiny covered buttons, a cameo at the throat, a draped skirt over a bustle. Authentic 1880s London; no puffed sleeves."
       },
-      "looks": {}
+      "looks": {
+        "face": "Previs/Looks/char.mavious/face.png",
+        "face_from": "face_10_1.png"
+      }
     },
     {
       "id": "char.mary",
