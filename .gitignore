@@ -23,7 +23,9 @@ Saved/Screenshots/*
 Plugins/**/Binaries/
 Plugins/**/Intermediate/
 
-# Looks: candidates stay on the machine that generated them; only choices are committed
+# Proposed: everything generated but not chosen (faces, console candidates, voice WIP).
+# Kept on this machine only; chosen images and the current combined audio are committed elsewhere.
+Proposed/
 Previs/Looks/**/candidates/
 
 # Local tooling

@@ -1,0 +1,5 @@
+"Department","Title","Description","Tags","Comments","Scene #","Media","Shooting Start","Shooting End","Address 1","Address 2","City","Province/State","Postal/Zip","Country","Available Start","Available End","Name","Email","Phone #","Cell #","Size","Color","Era"
+"Wardrobe","Legacy Dress","","sync-test","","","No","","","","","","","","","","","","","","","","",""
+"Character","DURAND","Durand Fenwick. Late 40s. Handsome, bespoke.","char.durand","","","No","","","","","","","","","","","","","","","","",""
+"Location","FENWICK OFFICE","Three generations of Fenwicks, never redecorated. Wood-panelled, 7 x 9 x 4 m. Nothing in it made for comfort. Panelling: old, dark, carved where it can afford to be. Door: opens inward. Window: tall sashes; Durand stands at it (scene A), a stone goes through it (scene B), glass falls outward to the street.","set.fenwick_office","","","No","","","","","","","","","","","","","","","","",""
+"Props","Candle and holder","Lit, on the desk to Durand's right. He holds the envelopes to it.","prop.candle","","","No","","","","","","","","","","","","","","","","",""

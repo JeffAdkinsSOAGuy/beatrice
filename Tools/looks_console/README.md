@@ -15,10 +15,16 @@ It opens http://127.0.0.1:8770. Set `LOOKS_FAKE=1` to try it without calling Azu
    - `faces`: the variation lines (one candidate per line)
    - `figure`: body, height, posture, hair; for the ghosts, the porcelain face
    - `default_costume`: used when no wardrobe entry applies
-2. **Face** — generate candidates, click one to choose it. It's copied to
+2. **Face** — generate candidates (saved to `Proposed/Looks/<id>/candidates/`, local only),
+   click one to choose it. It's copied to
    `Previs/Looks/<id>/face.png` and recorded in `looks.face`.
 3. **Cut-outs** — pick a costume (the wardrobe entries whose `look.wearer` lists this
-   character, or the default), generate the views from the chosen face, and click one per view.
+   character, or the default). Generate the **front** view first from the chosen face and
+   click one. Then generate the other views: each is built from the face plus the chosen
+   front, so every view shows the same outfit. Click one per view.
+   Write `look.costume` as a visual description (colour, fabric, cut, trim, accessories),
+   ending with an `Avoid:` list for period mistakes; a production note alone lets the
+   model invent a different garment each time.
    They're copied to `Previs/Looks/<id>/<costume>/<view>.png` and recorded in
    `looks.views[<costume>][<view>]`. Views are full-body on a transparent background;
    `profile_right` is `profile_left` mirrored.

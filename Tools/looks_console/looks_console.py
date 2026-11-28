@@ -14,7 +14,8 @@ Environment (same as beatrice_faces.py):
     AZURE_OPENAI_API_KEY     optional; without it, Entra ID (az login) is used
     LOOKS_FAKE=1             optional; draws placeholder images instead of calling Azure
 
-Only the catalog's `look` and `looks` fields are written. Candidates are not committed.
+Only the catalog's `look` and `looks` fields are written. Candidates go to
+Proposed/Looks/<id>/... and are never committed; chosen images are copied to Previs/Looks/.
 """
 
 import base64
@@ -91,6 +92,11 @@ def looks_dir(d, cid):
     return ROOT / cfg(d).get("root", "Previs/Looks") / cid
 
 
+def proposed_dir(d, cid):
+    """Unchosen candidates: local only, never committed."""
+    return ROOT / cfg(d).get("proposed", "Proposed/Looks") / cid
+
+
 def costumes_for(d, cid):
     out = []
     for c in d["catalog"]:
@@ -117,7 +123,7 @@ def state():
     for c in d["catalog"]:
         if c.get("category") not in ("character", "extra"):
             continue
-        base = looks_dir(d, c["id"])
+        base = proposed_dir(d, c["id"])
         views = {}
         for cos in costumes_for(d, c["id"]):
             vdir = base / cos["id"] / "candidates"
@@ -149,16 +155,24 @@ def face_prompts(look):
     return [base.replace("[FACE]", ln) for ln in lines]
 
 
-def view_prompt(look, costume, view_phrase):
+def view_prompt(look, costume, view_phrase, match_front=False):
     figure = (look.get("figure") or "").strip()
     wear = (costume.get("costume") or "").strip()
     era = (costume.get("era") or "").strip()
+    if match_front:
+        who = ("Full-body character reference of exactly the same person as in the first "
+               "reference image: same face, same features, same hair. The figure wears exactly "
+               "the same outfit as in the second reference image: same garment, fabric, colour, "
+               "trim, cut, buttons, jewellery and accessories, seen from a different angle. "
+               "Change nothing about the clothes.")
+    else:
+        who = ("Full-body character reference of exactly the same person as in the reference "
+               "image: same face, same features, same hair.")
     parts = [
-        "Full-body character reference of exactly the same person as in the reference image: "
-        "same face, same features, same hair.",
+        who,
         f"The figure is {view_phrase}.",
         figure,
-        f"Wearing: {wear}." if wear else "",
+        f"Wearing: {wear.rstrip('.')}." if wear else "",
         f"London, {era}; period-accurate cut and fabric." if era else "",
         "Standing, whole figure head to toe in frame, even studio light, plain transparent "
         "background, no text, no other people, realistic photographic style.",
@@ -218,14 +232,19 @@ def generate(prompt, out, reference=None, transparent=False, size=FACE_SIZE):
     dep = deployment()
     try:
         if reference:
-            kw = dict(model=dep, image=open(reference, "rb"), prompt=prompt, size=size)
+            # One path, or a list of paths (face first, then the chosen front view).
+            refs = reference if isinstance(reference, (list, tuple)) else [reference]
+            def images():
+                files = [open(p, "rb") for p in refs]
+                return files if len(files) > 1 else files[0]
+            kw = dict(model=dep, image=images(), prompt=prompt, size=size)
             if transparent:
                 try:
                     r = client.images.edit(background="transparent", **kw)
                 except Exception as e:
                     if "background" not in str(e).lower():
                         raise
-                    kw["image"] = open(reference, "rb")
+                    kw["image"] = images()
                     r = client.images.edit(**kw)
             else:
                 r = client.images.edit(**kw)
@@ -277,7 +296,7 @@ def start_faces(cid):
     d = load()
     e = entry(d, cid)
     prompts = face_prompts(e.get("look") or {})
-    folder = looks_dir(d, cid) / "candidates"
+    folder = proposed_dir(d, cid) / "candidates"
     tasks = []
     for i, p in enumerate(prompts, 1):
         out = next_name(folder, f"face_{i:02d}")
@@ -300,16 +319,30 @@ def start_views(cid, costume_id, views, per_view):
         raise ValueError("Choose a face first; the views are generated from it.")
     cos = next(c for c in costumes_for(d, cid) if c["id"] == costume_id)
     allviews = cfg(d).get("views", {})
-    folder = looks_dir(d, cid) / costume_id / "candidates"
+    # The front view sets the outfit. Every other view is built from the face plus the
+    # chosen front, so all views show the same garment.
+    front = ((e.get("looks") or {}).get("views") or {}).get(costume_id, {}).get("front")
+    others = [v for v in views if v != "front"]
+    if others and "front" in views:
+        raise ValueError("Generate the front view on its own first and choose one. "
+                         "The other views are built from it so the outfit matches.")
+    if others and not (front and (ROOT / front).exists()):
+        raise ValueError("Choose a front view for this costume first. "
+                         "The other views are built from it so the outfit matches.")
+    folder = proposed_dir(d, cid) / costume_id / "candidates"
     tasks = []
     for v in views:
-        p = view_prompt(e.get("look") or {}, cos, allviews[v])
+        if v == "front":
+            refs, p = ROOT / face, view_prompt(e.get("look") or {}, cos, allviews[v])
+        else:
+            refs = [ROOT / face, ROOT / front]
+            p = view_prompt(e.get("look") or {}, cos, allviews[v], match_front=True)
         for _ in range(per_view):
             out = next_name(folder, v)
             out.touch()
-            def fn(p=p, out=out):
+            def fn(p=p, out=out, refs=refs):
                 try:
-                    generate(p, out, reference=ROOT / face, transparent=True, size=VIEW_SIZE)
+                    generate(p, out, reference=refs, transparent=True, size=VIEW_SIZE)
                 except Exception:
                     out.unlink(missing_ok=True)
                     raise
@@ -321,6 +354,7 @@ def choose_face(cid, src):
     d = load()
     srcp = (ROOT / src).resolve()
     dst = looks_dir(d, cid) / "face.png"
+    dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(srcp, dst)
     def fn(e):
         lk = e.setdefault("looks", {})
@@ -333,6 +367,7 @@ def choose_view(cid, costume_id, view, src):
     d = load()
     srcp = (ROOT / src).resolve()
     dst = looks_dir(d, cid) / costume_id / f"{view}.png"
+    dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(srcp, dst)
     def fn(e):
         lk = e.setdefault("looks", {})
@@ -384,8 +419,8 @@ def git_push(message):
 
 def safe_file(p):
     fp = (ROOT / p).resolve()
-    looks_root = (ROOT / "Previs" / "Looks").resolve()
-    if looks_root not in fp.parents or fp.suffix.lower() != ".png" or not fp.is_file():
+    roots = [(ROOT / "Previs" / "Looks").resolve(), (ROOT / "Proposed" / "Looks").resolve()]
+    if not any(r in fp.parents for r in roots) or fp.suffix.lower() != ".png" or not fp.is_file():
         return None
     return fp
 

@@ -2,10 +2,19 @@
 
 Private repo for the Unreal Engine previs of *Beatrice*. Large files go through Git LFS.
 
-- `Previs/beatbook.json` — the Beat Book: blocking, coverage, and the **catalog**, which is the
-  source of truth for every component, including character looks.
-- `Previs/Looks/` — chosen character images, filed by catalog id.
-- `Tools/looks_console/` — the local web page for generating and choosing looks.
+| Folder | Committed? | What |
+|---|---|---|
+| `Script/drafts/` | yes | Every draft exported from Celtx, `Beatrice_23b` to `Beatrice_33d` (current). Celtx is the master; add each new export here under its version name. |
+| `Script/audio/` | yes (LFS) | The combined table read for the current draft (`Beatrice_33d_FULL.mp3`). |
+| `Script/celtx/` | yes | Celtx catalog CSV exports and the CSVs we import into Celtx. |
+| `Previs/beatbook.json` | yes | The Beat Book: blocking, coverage, and the **catalog** (every component, including character looks). |
+| `Previs/Looks/` | yes (LFS) | Chosen character images only, filed by catalog id. |
+| `Tools/looks_console/` | yes | Local web page for generating and choosing looks. |
+| `Tools/faces/` | yes | `beatrice_faces.py`, `beatrice_refs.py`: the original face scripts. |
+| `Tools/script_compare/` | yes | `fountain_compare.py`: compares two drafts (`python Tools/script_compare/fountain_compare.py 33 33d --open`). Scenes are matched by content, so renamed and moved scenes are recognised. The HTML report goes to `Proposed/reports/`. |
+| `Tools/voice/` | yes | `fountain_to_ssml.py`, `synthesize.py`, voice checks. Run them from the draft's folder in `Proposed/voice/`. Keys come from `SPEECH_KEY` / `SPEECH_REGION`, never from the code. |
+| `Proposed/` | **no** | Everything generated but not chosen, kept on this machine only: `faces/`, `Looks/` (console candidates), `voice/<draft>/` (SSML parts and MP3s), `reports/` (compare reports). |
+| `Content/`, `Config/` | yes | The Unreal project. |
 
 ## One-time setup
 
@@ -62,5 +71,6 @@ python Tools/looks_console/looks_console.py
   `git pull --rebase` → `git add -A` → `git commit -m "..."` → `git push`.
 - Unreal `.uasset`/`.umap` files are binary and can't be merged. Only edit maps and assets on
   the main machine.
-- Candidate images (`Previs/Looks/**/candidates/`) are never committed; they stay on the
-  machine that generated them. Only chosen images travel.
+- Anything in `Proposed/` (candidate images, voice WIP, old drafts) is never committed; it
+  stays on the machine that generated it. Only chosen images and the current combined
+  audio travel.

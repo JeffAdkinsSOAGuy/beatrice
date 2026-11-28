@@ -554,7 +554,10 @@
         "figure": "Slight and wiry, holds herself very straight, a quick, watchful stillness. Hair pinned up simply, a few loose strands.",
         "default_costume": "A modest, high-necked, worn and much-mended wool dress to the ankle, a thick knitted shawl wrapped round her shoulders, a sprig of holly at her collar, scuffed boots. Poor working London, Edwardian."
       },
-      "looks": {}
+      "looks": {
+        "face": "Previs/Looks/char.mary/face.png",
+        "face_from": "face_04_1.png"
+      }
     },
     {
       "id": "char.pearl",
@@ -849,7 +852,7 @@
         "wearer": [
           "char.beatrice"
         ],
-        "costume": "Severe and impeccable, laced tight (Percella notices the stays). Needs a hidden bodice pocket that shows a sliver of purple, and a bag.",
+        "costume": "A severe, impeccably tailored winter day dress in charcoal wool: straight-front S-bend silhouette, a high boned collar with a jet brooch, long fitted sleeves with no puff, a gored skirt to the floor with a short train, no bustle. A hidden pocket in the left bodice seam with a sliver of purple envelope showing. A small black leather bag on her wrist. Avoid: puffed sleeves, leg-of-mutton sleeves, bustle, 1880s, 1890s.",
         "era": "1907"
       }
     },
@@ -1270,6 +1273,7 @@
   ],
   "looks": {
     "root": "Previs/Looks",
+    "proposed": "Proposed/Looks",
     "views": {
       "front": "facing the camera directly",
       "three_quarter_left": "turned three-quarters toward camera-left",
@@ -1285,7 +1289,7 @@
       "`look.prompt` is the headshot prompt with a [FACE] placeholder; `look.faces` are the variation lines; `look.figure` is the body, posture, hair and (for the ghosts) the porcelain face, without costume; `look.default_costume` is used when no wardrobe entry applies.",
       "Wardrobe entries hold `look.wearer` (character ids), `look.costume` and `look.era`.",
       "`looks.face` is the chosen face; `looks.views[<wardrobe id or 'default'>][<view>]` are the chosen full-body cut-outs (transparent PNG). Paths are relative to the repo root.",
-      "Candidates live in `Previs/Looks/<id>/.../candidates/` and are not committed; only chosen images are.",
+      "Candidates live in `Proposed/Looks/<id>/.../candidates/` (the `proposed` root) and are never committed; only chosen images, copied into `Previs/Looks/`, are.",
       "Boards: take the character's views for the wardrobe the beat `uses`, pick the view by facing relative to camera, mirror profile_left for profile_right."
     ]
   },
