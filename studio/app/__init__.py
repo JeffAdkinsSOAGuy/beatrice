@@ -1,0 +1,1 @@
+"""Beatrice Studio web app."""

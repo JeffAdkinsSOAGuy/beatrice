@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beatrice Studio</title>
+<style>
+:root{--bg:#f7f5f0;--fg:#22201c;--muted:#7a756b;--line:#e2ddd2;--card:#fff;--accent:#6a5fd0;--ok:#15803d;--bad:#b91c1c}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1918;--fg:#ebe7df;--muted:#9b968c;--line:#35332f;--card:#232220;--accent:#a99cff;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;letter-spacing:.02em}
+header .who{font-size:13px;color:var(--muted)}
+header a{color:var(--accent)}
+main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card h3{margin:0 0 4px;font-size:16px}
+.card .st{font-size:12px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;border:1px solid var(--line)}
+button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:13px}
+.ok{color:var(--ok)}.bad{color:var(--bad)}
+.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Beatrice Studio</h1>
+  <div class="who" id="who">…</div>
+</header>
+<main>
+  <div id="msg"></div>
+  <h2 style="font-size:16px">Modules</h2>
+  <div class="grid" id="modules"></div>
+  <div id="admin" hidden>
+    <h2 style="font-size:16px;margin-top:28px">System check</h2>
+    <p class="st">Calls Claude on Foundry and lists storage, using the app's own identity.</p>
+    <button onclick="runCheck()">Run check</button>
+    <div id="check"></div>
+  </div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+async function load() {
+  const r = await fetch('/api/me');
+  if (!r.ok) {
+    const j = await r.json().catch(() => ({}));
+    $('#who').textContent = '';
+    $('#msg').innerHTML = `<p class="err">${esc(j.detail || r.statusText)}</p>`;
+    return;
+  }
+  const me = await r.json();
+  $('#who').innerHTML = `${esc(me.name)} · <span class="pill">${esc(me.role)}</span>` +
+    (me.local ? ' · local' : ' · <a href="/.auth/logout">Sign out</a>') + ` · v${esc(me.version)}`;
+  $('#modules').innerHTML = me.modules.map(m => `
+    <div class="card"><h3>${esc(m.name)}</h3><div class="st">${esc(m.status)}</div><p>${esc(m.about)}</p></div>`).join('');
+  $('#admin').hidden = !me.abilities.includes('admin');
+}
+
+async function runCheck() {
+  $('#check').innerHTML = '<p class="st">Checking…</p>';
+  const r = await fetch('/api/check');
+  const j = await r.json();
+  if (!r.ok) { $('#check').innerHTML = `<p class="err">${esc(j.detail || r.statusText)}</p>`; return; }
+  const row = (k, v) => `<p><b>${k}</b>: <span class="${v.ok ? 'ok' : 'bad'}">${v.ok ? 'OK' : 'failed'}</span> ${esc(v.reply || v.detail || (v.containers || []).join(', '))}</p>`;
+  $('#check').innerHTML = row('Claude', j.claude) + row('Storage', j.storage);
+}
+load();
+</script>
+</body>
+</html>
