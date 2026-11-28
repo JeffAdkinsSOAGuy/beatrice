@@ -10,16 +10,24 @@ On Azure it runs on App Service behind Google sign-in (see infra/).
 """
 
 import os
+import subprocess
 from pathlib import Path
 
-from fastapi import Depends, FastAPI
+from fastapi import Body, Depends, FastAPI, HTTPException
 from fastapi.responses import FileResponse
 
-from . import services
+from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.1.0 (skeleton)"
+VERSION = "0.2.0 (backbone)"
+
+
+def _repo_or_503():
+    if not repo.repo_dir():
+        raise HTTPException(503, "The story repo isn't connected to this Studio yet.")
+    if not scenes.load():
+        raise HTTPException(503, "No scene registry yet.")
 
 app = FastAPI(title="Beatrice Studio", version=VERSION, docs_url=None, redoc_url=None)
 
@@ -88,3 +96,92 @@ def check(user: User = Depends(require("admin"))):
     except Exception as e:
         out["storage"] = {"ok": False, "detail": f"{type(e).__name__}: {e}"}
     return out
+
+
+# ---------------------------------------------------------------- backbone
+
+@app.get("/api/scenes")
+def list_scenes(user: User = Depends(require("read"))):
+    _repo_or_503()
+    reg = scenes.load()
+    counts = {}
+    for it in catalog.items():
+        for s in it["scenes"]:
+            counts[s] = counts.get(s, 0) + 1
+    return {"draft": reg["draft"],
+            "scenes": [{**s, "items": counts.get(s["id"], 0)} for s in reg["scenes"]]}
+
+
+@app.get("/api/scenes/{scene_id}")
+def get_scene(scene_id: str, user: User = Depends(require("read"))):
+    _repo_or_503()
+    try:
+        t = scenes.scene_text(scene_id)
+    except KeyError:
+        raise HTTPException(404, f"No scene {scene_id}.")
+    return {**t, "items": catalog.scene_items(scene_id)}
+
+
+@app.get("/api/items")
+def list_items(user: User = Depends(require("read"))):
+    _repo_or_503()
+    return {"items": catalog.items(), "categories": catalog.categories()}
+
+
+@app.get("/api/items/{item_id}")
+def get_item(item_id: str, user: User = Depends(require("read"))):
+    _repo_or_503()
+    try:
+        it = catalog.item(item_id)
+    except KeyError:
+        raise HTTPException(404, f"No item {item_id}.")
+    reg = {s["id"]: s for s in scenes.load()["scenes"]}
+    it["scene_details"] = [reg[s] for s in it["scenes_linked"] if s in reg]
+    return it
+
+
+@app.post("/api/ask")
+def post_ask(body: dict = Body(...), user: User = Depends(require("ask"))):
+    _repo_or_503()
+    prompt = (body.get("prompt") or "").strip()
+    if not prompt:
+        raise HTTPException(400, "Type a request first.")
+    scope = {k: body.get(k) for k in ("scene", "item") if body.get(k)}
+    try:
+        return ask.propose(scope, prompt, user.email)
+    except RuntimeError as e:
+        raise HTTPException(502, str(e))
+
+
+@app.post("/api/proposals/{pid}/apply")
+def apply_proposal(pid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    try:
+        return ask.apply(pid, [int(i) for i in body.get("accepted", [])])
+    except KeyError as e:
+        raise HTTPException(404, str(e))
+
+
+@app.post("/api/commit")
+def commit(body: dict = Body(default={}), user: User = Depends(require("commit"))):
+    """Commit and push the catalog and scene registry."""
+    root = repo.require_repo()
+
+    def git(*a):
+        r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+        return r.returncode, (r.stdout + r.stderr).strip()
+
+    paths = ["Previs/beatbook.json", "Script/scenes.json"]
+    git("add", *paths)
+    code, diff = git("diff", "--cached", "--quiet", "--", *paths)
+    if code == 0:
+        return {"log": "Nothing to commit."}
+    msg = (body.get("message") or "Studio: catalog changes").strip()
+    msg += f"\n\nAccepted in Beatrice Studio by {user.name}."
+    log = []
+    for args in (("commit", "-m", msg), ("pull", "--rebase", "--autostash"), ("push",)):
+        code, out = git(*args)
+        log.append(f"$ git {args[0]}\n{out}")
+        if code:
+            break
+    return {"log": "\n\n".join(log)}

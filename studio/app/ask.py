@@ -1,0 +1,280 @@
+"""Ask: plain-English requests become proposed change sets that Jeff accepts or rejects.
+
+The model gets only what's relevant (the scene's text, the item, the catalog index, the rules)
+and must answer in a fixed JSON shape. Every change is validated before it is shown; nothing is
+written until changes are accepted.
+"""
+
+import json
+import uuid
+from datetime import datetime, timezone
+
+import anthropic
+
+from . import catalog, repo, scenes, services
+
+RULES = """You are the production assistant inside Beatrice Studio, the working tool for the film
+"Beatrice" (working title "The Instigators: Beatrice"), written and directed by Jeff Adkins.
+
+The film: London, Edwardian era (late 1907 to Christmas Eve 1908, with flashbacks to 1843, 1883
+and 1887, and the ghosts' trips to the 1920s, 50s and 80s). Beatrice McScrooge, a court
+dressmaker who signs her name on other women's designs, is visited by three ghosts of Fashion
+(Patsy, Percella, Felicity) with porcelain faces and green glass eyes. A Christmas Carol
+inversion about credit and authorship.
+
+How you work:
+- You PROPOSE changes to the production catalog; Jeff decides. Make only the changes the request
+  asks for, each small and specific, each with a one-line reason.
+- Ground everything in the script text you are given. Never invent story facts the script
+  doesn't support; if the script is silent, say so in the summary rather than guessing.
+- Use British spelling (colour, grey, centre, programme). Period-accurate detail.
+- Reuse existing catalog items; check the catalog index before adding anything. New item ids
+  follow the existing pattern: char.<name>, ward.<what>, prop.<what>, set.<place>,
+  piece.<what>, dress.<what>, fx.<what>, light.<what>.
+- Link items to scenes with scene registry ids (sc....), never with scene numbers.
+- If the request is a question rather than a change, answer it in the summary and propose no
+  changes.
+
+Operations:
+- set_field: change one field of an existing item. `field` is one of: {fields}. For look.faces
+  give one face line per line of `value`; for look.wearer give character ids separated by commas.
+- add_item: a new item. `item` is the new id, `category` one of: {categories}; `name` and
+  `value` (its description) required.
+- link_scene / unlink_scene: `item` and `scene` (a registry id).
+Unused fields are null."""
+
+CHANGE_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "summary": {"type": "string"},
+        "changes": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "op": {"type": "string", "enum": ["set_field", "add_item", "link_scene", "unlink_scene"]},
+                    "item": {"type": "string"},
+                    "field": {"type": ["string", "null"]},
+                    "category": {"type": ["string", "null"]},
+                    "name": {"type": ["string", "null"]},
+                    "value": {"type": ["string", "null"]},
+                    "scene": {"type": ["string", "null"]},
+                    "reason": {"type": "string"},
+                },
+                "required": ["op", "item", "field", "category", "name", "value", "scene", "reason"],
+                "additionalProperties": False,
+            },
+        },
+    },
+    "required": ["summary", "changes"],
+    "additionalProperties": False,
+}
+
+PROPOSALS: dict = {}  # in memory; a proposal lives until it is applied or the app restarts
+
+
+def _scene_block(scene_id: str, limit_words: int = 6000) -> str:
+    t = scenes.scene_text(scene_id)
+    lines, words = [], 0
+    for e in t["elements"]:
+        line = f"{e['who']}: {e['text']}" if e["kind"] == "speech" else f"[{e['kind']}] {e['text']}"
+        words += len(line.split())
+        if words > limit_words:
+            lines.append("[... scene continues ...]")
+            break
+        lines.append(line)
+    return f"SCENE {t['number']} ({t['id']}): {t['heading']}\n" + "\n".join(lines)
+
+
+def _context(scope: dict) -> str:
+    reg = scenes.load()
+    idx = "\n".join(f"{i['id']} | {i['category']} | {i['name']} | scenes: {', '.join(i['scenes']) or '-'}"
+                    for i in catalog.items())
+    scene_list = "\n".join(f"{s['number']}. {s['id']}: {s['heading']}" for s in reg["scenes"])
+    parts = [f"CURRENT DRAFT: {reg['draft']}", f"SCENE REGISTRY:\n{scene_list}", f"CATALOG INDEX:\n{idx}"]
+    if scope.get("scene"):
+        parts.append(_scene_block(scope["scene"]))
+    if scope.get("item"):
+        it = catalog.item(scope["item"])
+        shown = {k: v for k, v in it.items() if k not in ("looks",)}
+        parts.append("ITEM:\n" + json.dumps(shown, ensure_ascii=False, indent=1))
+        for sid in it["scenes_linked"][:3]:
+            parts.append(_scene_block(sid, limit_words=2500))
+    return "\n\n".join(parts)
+
+
+def _validate(ch: dict, item_ids: set, scene_ids: set, cats: list) -> str:
+    op, item = ch["op"], ch["item"]
+    if op == "set_field":
+        if item not in item_ids:
+            return f"No item {item}."
+        if ch.get("field") not in catalog.EDITABLE:
+            return f"Field {ch.get('field')} can't be changed here."
+        if ch.get("value") is None:
+            return "No value."
+    elif op == "add_item":
+        if item in item_ids:
+            return f"{item} already exists."
+        if ch.get("category") not in cats:
+            return f"Unknown category {ch.get('category')}."
+        if not ch.get("name"):
+            return "A new item needs a name."
+    elif op in ("link_scene", "unlink_scene"):
+        if item not in item_ids:
+            return f"No item {item}."
+        if ch.get("scene") not in scene_ids:
+            return f"No scene {ch.get('scene')}."
+    return ""
+
+
+def _current(ch: dict, bb: dict):
+    e = next((x for x in bb["catalog"] if x["id"] == ch["item"]), None)
+    if not e or ch["op"] != "set_field":
+        return None
+    v = e
+    for k in ch["field"].split("."):
+        v = (v or {}).get(k) if isinstance(v, dict) else None
+    return v
+
+
+SEARCH_TOOL = {
+    "name": "search_script",
+    "description": ("Search the whole current draft for a word or phrase (case-insensitive). Returns "
+                    "matching lines with their scene number and registry id. Use it to find every scene "
+                    "where a place, person or object appears, including mid-scene mentions, before linking."),
+    "strict": True,
+    "input_schema": {
+        "type": "object",
+        "properties": {"query": {"type": "string", "description": "Word or phrase to find."}},
+        "required": ["query"],
+        "additionalProperties": False,
+    },
+}
+
+
+def search_script(query: str, limit: int = 25) -> str:
+    reg = scenes.load()
+    d = scenes._draft(reg["draft"])
+    by_number = {s["number"]: s["id"] for s in reg["scenes"]}
+    q = query.lower().strip()
+    hits = []
+    for sc in d.numbered():
+        if q in sc.heading.lower():
+            hits.append(f"scene {sc.index} ({by_number.get(sc.index)}) HEADING: {sc.heading}")
+        for e in sc.elements:
+            t = e.text
+            k = t.lower().find(q)
+            if k >= 0:
+                snippet = t[max(0, k - 120):k + 160]
+                who = f"{e.who}: " if e.kind == "speech" else ""
+                hits.append(f"scene {sc.index} ({by_number.get(sc.index)}): {who}...{snippet}...")
+            if len(hits) >= limit:
+                break
+        if len(hits) >= limit:
+            hits.append("[more matches not shown; narrow the query]")
+            break
+    return "\n".join(hits) or f"No matches for '{query}'."
+
+
+def propose(scope: dict, prompt: str, user_email: str) -> dict:
+    cats = catalog.categories()
+    system = RULES.format(fields=", ".join(sorted(catalog.EDITABLE)), categories=", ".join(cats))
+    messages = [{"role": "user", "content": f"{_context(scope)}\n\nREQUEST FROM JEFF:\n{prompt}"}]
+    usage = {"in": 0, "out": 0}
+    searches = []
+    for _ in range(8):  # a few searches, then the answer
+        try:
+            r = services.claude().messages.create(
+                model=services.claude_model(),
+                max_tokens=16000,
+                system=system,
+                tools=[SEARCH_TOOL],
+                output_config={"effort": "medium",
+                               "format": {"type": "json_schema", "schema": CHANGE_SCHEMA}},
+                messages=messages,
+            )
+        except anthropic.APIStatusError as e:
+            raise RuntimeError(f"Claude returned {e.status_code}: {e.message}") from e
+        usage["in"] += r.usage.input_tokens
+        usage["out"] += r.usage.output_tokens
+        if r.stop_reason == "refusal":
+            raise RuntimeError("Claude declined this request. Try rewording it.")
+        if r.stop_reason == "max_tokens":
+            raise RuntimeError("The answer was too long and got cut off. Ask for fewer changes at once.")
+        if r.stop_reason != "tool_use":
+            break
+        messages.append({"role": "assistant", "content": r.content})
+        results = []
+        for b in r.content:
+            if b.type == "tool_use":
+                q = (b.input or {}).get("query", "")
+                searches.append(q)
+                results.append({"type": "tool_result", "tool_use_id": b.id, "content": search_script(q)})
+        messages.append({"role": "user", "content": results})
+    else:
+        raise RuntimeError("Claude kept searching without answering. Try a narrower request.")
+    data = json.loads(next(b.text for b in r.content if b.type == "text"))
+
+    bb = repo.load_beatbook()
+    item_ids = {e["id"] for e in bb["catalog"]}
+    scene_ids = {s["id"] for s in scenes.load()["scenes"]}
+    changes = []
+    for ch in data["changes"]:
+        # Items added earlier in the same proposal can be linked or edited by later changes.
+        if ch["op"] != "add_item" and any(c["op"] == "add_item" and c["item"] == ch["item"] for c in changes):
+            item_ids = item_ids | {ch["item"]}
+        changes.append({**ch, "problem": _validate(ch, item_ids, scene_ids, cats),
+                        "current": _current(ch, bb)})
+    pid = uuid.uuid4().hex[:10]
+    PROPOSALS[pid] = {"id": pid, "scope": scope, "prompt": prompt, "summary": data["summary"],
+                      "changes": changes, "by": user_email,
+                      "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                      "usage": usage, "searches": searches}
+    return PROPOSALS[pid]
+
+
+def _set_path(entry: dict, field: str, value: str) -> None:
+    keys = field.split(".")
+    target = entry
+    for k in keys[:-1]:
+        target = target.setdefault(k, {})
+    if field == "look.faces":
+        value = [ln.strip() for ln in value.splitlines() if ln.strip()]
+    elif field == "look.wearer":
+        value = [v.strip() for v in value.split(",") if v.strip()]
+    target[keys[-1]] = value
+
+
+def apply(pid: str, accepted: list[int]) -> dict:
+    p = PROPOSALS.get(pid)
+    if not p:
+        raise KeyError("That proposal has expired. Ask again.")
+    bb = repo.load_beatbook()
+    item_ids = {e["id"] for e in bb["catalog"]}
+    scene_ids = {s["id"] for s in scenes.load()["scenes"]}
+    cats = catalog.categories()
+    done = []
+    for i in accepted:
+        ch = p["changes"][i]
+        problem = _validate(ch, item_ids, scene_ids, cats)
+        if problem:
+            done.append({"index": i, "ok": False, "detail": problem})
+            continue
+        if ch["op"] == "add_item":
+            new = {"id": ch["item"], "category": ch["category"], "name": ch["name"],
+                   "description": ch.get("value") or "", "build": "", "status": "needed", "scenes": []}
+            bb["catalog"].append(new)
+            item_ids.add(new["id"])
+        else:
+            e = next(x for x in bb["catalog"] if x["id"] == ch["item"])
+            if ch["op"] == "set_field":
+                _set_path(e, ch["field"], ch["value"])
+            elif ch["op"] == "link_scene":
+                if ch["scene"] not in e.setdefault("scenes", []):
+                    e["scenes"].append(ch["scene"])
+            elif ch["op"] == "unlink_scene":
+                e["scenes"] = [s for s in e.get("scenes", []) if s != ch["scene"]]
+        done.append({"index": i, "ok": True})
+    repo.save_beatbook(bb)
+    del PROPOSALS[pid]
+    return {"applied": done}

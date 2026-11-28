@@ -1,0 +1,629 @@
+{
+  "draft": "Beatrice_33d",
+  "scenes": [
+    {
+      "id": "sc.london_street",
+      "number": 1,
+      "heading": "EXT. LONDON STREET - 1843 - MORNING",
+      "speakers": [
+        "TINY TIM",
+        "PATSY",
+        "FELICITY",
+        "PERCELLA",
+        "MRS. ROGERS"
+      ],
+      "words": 392
+    },
+    {
+      "id": "sc.fenwick_office",
+      "number": 2,
+      "heading": "INT. FENWICK OFFICE - SAME TIME",
+      "speakers": [
+        "DURAND",
+        "BEATRICE",
+        "FELICITY",
+        "PATSY",
+        "PERCELLA"
+      ],
+      "words": 794,
+      "beatbook": "fenwick_a"
+    },
+    {
+      "id": "sc.scottoline_rooms_saffron_hill_clerkenwell",
+      "number": 3,
+      "heading": "INT. SCOTTOLINE ROOMS - SAFFRON HILL, CLERKENWELL - SAME TIME",
+      "speakers": [
+        "CARRIE",
+        "MARY",
+        "MEREDITH",
+        "PAULINE"
+      ],
+      "words": 610
+    },
+    {
+      "id": "sc.beatrice_store_studio",
+      "number": 4,
+      "heading": "INT. BEATRICE STORE - STUDIO - MORNING",
+      "speakers": [
+        "PATSY",
+        "PERCELLA",
+        "BEATRICE",
+        "FELICITY",
+        "MARY"
+      ],
+      "words": 670
+    },
+    {
+      "id": "sc.beatrice_store_showroom",
+      "number": 5,
+      "heading": "INT. BEATRICE STORE - SHOWROOM - LATER THAT MORNING",
+      "speakers": [
+        "TRISTANNA",
+        "MARY",
+        "CARRIE",
+        "ELIZABETH",
+        "ADELAIDE"
+      ],
+      "words": 229
+    },
+    {
+      "id": "sc.beatrice_store_white_presentation_room",
+      "number": 6,
+      "heading": "INT. BEATRICE STORE - WHITE PRESENTATION ROOM - CONTINUOUS",
+      "speakers": [
+        "BEATRICE",
+        "TRISTANNA",
+        "ELIZABETH",
+        "FELICITY",
+        "PERCELLA",
+        "PATSY",
+        "ADELAIDE"
+      ],
+      "words": 761
+    },
+    {
+      "id": "sc.beatrice_store_studio_2",
+      "number": 7,
+      "heading": "INT. BEATRICE STORE - STUDIO - MORNING",
+      "speakers": [
+        "PEARL",
+        "BEATRICE",
+        "LADY CRANMOOR"
+      ],
+      "words": 616
+    },
+    {
+      "id": "sc.beatrice_store_showroom_2",
+      "number": 8,
+      "heading": "INT. BEATRICE STORE - SHOWROOM - NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "PERCELLA",
+        "MAVIOUS"
+      ],
+      "words": 868
+    },
+    {
+      "id": "sc.beatrice_store_studio_3",
+      "number": 9,
+      "heading": "INT. BEATRICE STORE - STUDIO - LATE NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "PATSY"
+      ],
+      "words": 516
+    },
+    {
+      "id": "sc.margaret_mcscrooges_workshop_soho",
+      "number": 10,
+      "heading": "INT. MARGARET MCSCROOGE'S WORKSHOP - SOHO - 1883 - EVENING",
+      "speakers": [
+        "BEATRICE",
+        "PATSY",
+        "YOUNG PEARL",
+        "YOUNG BEATRICE"
+      ],
+      "words": 814
+    },
+    {
+      "id": "sc.duke_ballroom",
+      "number": 11,
+      "heading": "INT. DUKE BALLROOM - EVENING",
+      "speakers": [
+        "YOUNG PEARL",
+        "YOUNG BEATRICE",
+        "MARGARET",
+        "HOWARD",
+        "YOUNG DURAND",
+        "MADAME SEREINE",
+        "BEATRICE",
+        "PATSY"
+      ],
+      "words": 760
+    },
+    {
+      "id": "sc.margaret_mcscrooges_workshop_soho_2",
+      "number": 12,
+      "heading": "INT. MARGARET MCSCROOGE'S WORKSHOP - SOHO - LATER THAT NIGHT",
+      "speakers": [
+        "YOUNG BEATRICE",
+        "MAVIOUS"
+      ],
+      "words": 310
+    },
+    {
+      "id": "sc.garden",
+      "number": 13,
+      "heading": "EXT. GARDEN - MORNING",
+      "speakers": [
+        "BEATRICE",
+        "YOUNG BEATRICE",
+        "MAVIOUS",
+        "PATSY"
+      ],
+      "words": 227
+    },
+    {
+      "id": "sc.church",
+      "number": 14,
+      "heading": "INT. CHURCH - MORNING",
+      "speakers": [],
+      "words": 84
+    },
+    {
+      "id": "sc.beatrice_street",
+      "number": 15,
+      "heading": "EXT. BEATRICE STREET - DAY",
+      "speakers": [
+        "YOUNG BEATRICE",
+        "MAVIOUS",
+        "YOUNG DURAND"
+      ],
+      "words": 214
+    },
+    {
+      "id": "sc.hotel_room",
+      "number": 16,
+      "heading": "INT. HOTEL ROOM - DAY",
+      "speakers": [
+        "MAVIOUS",
+        "YOUNG BEATRICE"
+      ],
+      "words": 360
+    },
+    {
+      "id": "sc.beatrice_store_workshop",
+      "number": 17,
+      "heading": "INT. BEATRICE STORE - WORKSHOP - AFTERNOON",
+      "speakers": [
+        "MAVIOUS",
+        "YOUNG ADELAIDE",
+        "YOUNG DURAND",
+        "YOUNG BEATRICE",
+        "BEATRICE",
+        "PATSY"
+      ],
+      "words": 374
+    },
+    {
+      "id": "sc.beatrice_store_workshop_2",
+      "number": 18,
+      "heading": "INT. BEATRICE STORE - WORKSHOP - NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "PATSY"
+      ],
+      "words": 86
+    },
+    {
+      "id": "sc.hospital_ward",
+      "number": 19,
+      "heading": "INT. HOSPITAL WARD - NIGHT",
+      "speakers": [
+        "MAVIOUS"
+      ],
+      "words": 57
+    },
+    {
+      "id": "sc.beatrice_store_workshop_3",
+      "number": 20,
+      "heading": "INT. BEATRICE STORE - WORKSHOP",
+      "speakers": [
+        "BEATRICE",
+        "PATSY"
+      ],
+      "words": 66
+    },
+    {
+      "id": "sc.hospital_ward_2",
+      "number": 21,
+      "heading": "INT. HOSPITAL WARD",
+      "speakers": [],
+      "words": 40
+    },
+    {
+      "id": "sc.beatrice_store_workshop_4",
+      "number": 22,
+      "heading": "INT. BEATRICE STORE - WORKSHOP",
+      "speakers": [],
+      "words": 26
+    },
+    {
+      "id": "sc.hospital_ward_3",
+      "number": 23,
+      "heading": "INT. HOSPITAL WARD",
+      "speakers": [
+        "MAVIOUS"
+      ],
+      "words": 54
+    },
+    {
+      "id": "sc.beatrice_store_workshop_5",
+      "number": 24,
+      "heading": "INT. BEATRICE STORE - WORKSHOP - NIGHT",
+      "speakers": [],
+      "words": 52
+    },
+    {
+      "id": "sc.hospital_ward_4",
+      "number": 25,
+      "heading": "INT. HOSPITAL WARD",
+      "speakers": [
+        "NURSE",
+        "YOUNG DURAND"
+      ],
+      "words": 61
+    },
+    {
+      "id": "sc.beatrice_store_workshop_6",
+      "number": 26,
+      "heading": "INT. BEATRICE STORE - WORKSHOP - DAWN",
+      "speakers": [
+        "YOUNG BEATRICE",
+        "YOUNG DURAND",
+        "MAVIOUS",
+        "BEATRICE",
+        "PATSY"
+      ],
+      "words": 241
+    },
+    {
+      "id": "sc.beatrice_store_studio_4",
+      "number": 27,
+      "heading": "INT. BEATRICE STORE - STUDIO - NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "PERCELLA"
+      ],
+      "words": 213
+    },
+    {
+      "id": "sc.scottoline_rooms_clerkenwell",
+      "number": 28,
+      "heading": "INT. SCOTTOLINE ROOMS - CLERKENWELL - EVENING",
+      "speakers": [
+        "MARY",
+        "PAULINE",
+        "CARRIE",
+        "ELIZABETH",
+        "TRISTANNA",
+        "ANNA",
+        "BEATRICE",
+        "CARMEN",
+        "PERCELLA"
+      ],
+      "words": 417
+    },
+    {
+      "id": "sc.three_rooms_pearls_parlour_royal_society_hall_sc",
+      "number": 29,
+      "heading": "INT. THREE ROOMS - PEARL'S PARLOUR / ROYAL SOCIETY HALL / SCOTTOLINE ROOMS - EVENING",
+      "speakers": [
+        "PEARL",
+        "MILLICENT FAWCETT",
+        "ELIZABETH",
+        "EARL OF CRANMOOR",
+        "DURAND",
+        "BEATRICE",
+        "PERCELLA"
+      ],
+      "words": 705
+    },
+    {
+      "id": "sc.beatrice_store_studio_5",
+      "number": 30,
+      "heading": "INT. BEATRICE STORE - STUDIO - NIGHT",
+      "speakers": [
+        "BEATRICE"
+      ],
+      "words": 87
+    },
+    {
+      "id": "sc.beatrice_store_showroom_3",
+      "number": 31,
+      "heading": "INT. BEATRICE STORE - SHOWROOM - CONTINUOUS",
+      "speakers": [
+        "FELICITY",
+        "BEATRICE"
+      ],
+      "words": 192
+    },
+    {
+      "id": "sc.twenties_speakeasy",
+      "number": 32,
+      "heading": "INT. TWENTIES SPEAKEASY - NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "FELICITY"
+      ],
+      "words": 169
+    },
+    {
+      "id": "sc.fifties_soda_shop",
+      "number": 33,
+      "heading": "INT. FIFTIES SODA SHOP - DAY",
+      "speakers": [
+        "BEATRICE",
+        "FELICITY"
+      ],
+      "words": 242
+    },
+    {
+      "id": "sc.eighties_rock_club",
+      "number": 34,
+      "heading": "INT. EIGHTIES ROCK CLUB - NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "FELICITY"
+      ],
+      "words": 256
+    },
+    {
+      "id": "sc.marys_workroom",
+      "number": 35,
+      "heading": "INT. MARY'S WORKROOM - NIGHT (TIME-LAPSE)",
+      "speakers": [
+        "BEATRICE",
+        "FELICITY",
+        "ROSA",
+        "OLDER MARY"
+      ],
+      "words": 400
+    },
+    {
+      "id": "sc.beatrice_store_studio_6",
+      "number": 36,
+      "heading": "INT. BEATRICE STORE - STUDIO - CHRISTMAS MORNING",
+      "speakers": [
+        "BEATRICE"
+      ],
+      "words": 573
+    },
+    {
+      "id": "sc.scottoline_rooms_clerkenwell_2",
+      "number": 37,
+      "heading": "INT. SCOTTOLINE ROOMS - CLERKENWELL - EVENING",
+      "speakers": [
+        "MARY",
+        "BEATRICE",
+        "ELIZABETH",
+        "CARRIE"
+      ],
+      "words": 496
+    },
+    {
+      "id": "sc.euston_station_platform",
+      "number": 38,
+      "heading": "INT. EUSTON STATION - PLATFORM - EVENING",
+      "speakers": [
+        "BEATRICE",
+        "TRISTANNA",
+        "ANNA"
+      ],
+      "words": 267
+    },
+    {
+      "id": "sc.beatrice_store_workroom",
+      "number": 39,
+      "heading": "INT. BEATRICE STORE - WORKROOM - DAY",
+      "speakers": [
+        "MRS. ROGERS"
+      ],
+      "words": 264
+    },
+    {
+      "id": "sc.beatrice_street_2",
+      "number": 40,
+      "heading": "EXT. BEATRICE STREET - DAY",
+      "speakers": [
+        "SIGNWRITER",
+        "BEATRICE",
+        "ADELAIDE",
+        "TRISTANNA",
+        "MARY",
+        "FELICITY",
+        "MRS. ROGERS"
+      ],
+      "words": 612
+    },
+    {
+      "id": "sc.beatrice_store_workroom_2",
+      "number": 41,
+      "heading": "INT. BEATRICE STORE - WORKROOM - DAY",
+      "speakers": [
+        "BEATRICE",
+        "MARY",
+        "CARRIE"
+      ],
+      "words": 112
+    },
+    {
+      "id": "sc.beatrice_store_window",
+      "number": 42,
+      "heading": "EXT. BEATRICE STORE - WINDOW - MORNING",
+      "speakers": [
+        "BEATRICE",
+        "TRISTANNA",
+        "DURAND",
+        "EARL OF CRANMOOR",
+        "INSPECTOR MULLINS",
+        "PEARL",
+        "MARY",
+        "PERCELLA",
+        "PATSY",
+        "FELICITY"
+      ],
+      "words": 1052
+    },
+    {
+      "id": "sc.fenwick_office_2",
+      "number": 43,
+      "heading": "INT. FENWICK OFFICE - DAY",
+      "speakers": [
+        "BEATRICE",
+        "DURAND"
+      ],
+      "words": 980,
+      "beatbook": "fenwick_b"
+    },
+    {
+      "id": "sc.beatrice_street_3",
+      "number": 44,
+      "heading": "EXT. BEATRICE STREET - DUSK",
+      "speakers": [
+        "BEATRICE",
+        "ADELAIDE",
+        "MARY"
+      ],
+      "words": 799
+    },
+    {
+      "id": "sc.pearl_house_parlour",
+      "number": 45,
+      "heading": "INT. PEARL HOUSE - PARLOUR - DAY",
+      "speakers": [
+        "PEARL",
+        "BEATRICE"
+      ],
+      "words": 691
+    },
+    {
+      "id": "sc.royal_society_hallway",
+      "number": 46,
+      "heading": "INT. ROYAL SOCIETY - HALLWAY - AFTERNOON",
+      "speakers": [
+        "PEARL",
+        "BEATRICE",
+        "PAGE"
+      ],
+      "words": 95
+    },
+    {
+      "id": "sc.royal_society_council_room",
+      "number": 47,
+      "heading": "INT. ROYAL SOCIETY - COUNCIL ROOM - CONTINUOUS",
+      "speakers": [
+        "DURAND",
+        "BEATRICE",
+        "EARL OF CRANMOOR",
+        "MARY",
+        "LADY CRANMOOR",
+        "DELTA",
+        "MRS. DELTA",
+        "PEARL",
+        "ELIZABETH"
+      ],
+      "words": 1644
+    },
+    {
+      "id": "sc.conservatory_garden",
+      "number": 48,
+      "heading": "INT./EXT. CONSERVATORY GARDEN - EVENING",
+      "speakers": [
+        "PEARL",
+        "DURAND",
+        "BEATRICE",
+        "LADY CRANMOOR",
+        "MILLICENT FAWCETT",
+        "MARY",
+        "PATSY",
+        "MRS. ROGERS"
+      ],
+      "words": 1376
+    },
+    {
+      "id": "sc.london_street_2",
+      "number": 49,
+      "heading": "EXT. LONDON STREET - 1909 - NIGHT",
+      "speakers": [
+        "BEATRICE",
+        "FELICITY",
+        "PATSY",
+        "PERCELLA",
+        "MRS. ROGERS"
+      ],
+      "words": 231
+    }
+  ],
+  "cut": [],
+  "history": [
+    {
+      "draft": "Beatrice_33d",
+      "date": "2026-11-28",
+      "note": "registry started",
+      "added": [
+        "sc.london_street",
+        "sc.fenwick_office",
+        "sc.scottoline_rooms_saffron_hill_clerkenwell",
+        "sc.beatrice_store_studio",
+        "sc.beatrice_store_showroom",
+        "sc.beatrice_store_white_presentation_room",
+        "sc.beatrice_store_studio_2",
+        "sc.beatrice_store_showroom_2",
+        "sc.beatrice_store_studio_3",
+        "sc.margaret_mcscrooges_workshop_soho",
+        "sc.duke_ballroom",
+        "sc.margaret_mcscrooges_workshop_soho_2",
+        "sc.garden",
+        "sc.church",
+        "sc.beatrice_street",
+        "sc.hotel_room",
+        "sc.beatrice_store_workshop",
+        "sc.beatrice_store_workshop_2",
+        "sc.hospital_ward",
+        "sc.beatrice_store_workshop_3",
+        "sc.hospital_ward_2",
+        "sc.beatrice_store_workshop_4",
+        "sc.hospital_ward_3",
+        "sc.beatrice_store_workshop_5",
+        "sc.hospital_ward_4",
+        "sc.beatrice_store_workshop_6",
+        "sc.beatrice_store_studio_4",
+        "sc.scottoline_rooms_clerkenwell",
+        "sc.three_rooms_pearls_parlour_royal_society_hall_sc",
+        "sc.beatrice_store_studio_5",
+        "sc.beatrice_store_showroom_3",
+        "sc.twenties_speakeasy",
+        "sc.fifties_soda_shop",
+        "sc.eighties_rock_club",
+        "sc.marys_workroom",
+        "sc.beatrice_store_studio_6",
+        "sc.scottoline_rooms_clerkenwell_2",
+        "sc.euston_station_platform",
+        "sc.beatrice_store_workroom",
+        "sc.beatrice_street_2",
+        "sc.beatrice_store_workroom_2",
+        "sc.beatrice_store_window",
+        "sc.fenwick_office_2",
+        "sc.beatrice_street_3",
+        "sc.pearl_house_parlour",
+        "sc.royal_society_hallway",
+        "sc.royal_society_council_room",
+        "sc.conservatory_garden",
+        "sc.london_street_2"
+      ],
+      "cut": [],
+      "moved": []
+    }
+  ]
+}

@@ -5,71 +5,209 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beatrice Studio</title>
 <style>
-:root{--bg:#f7f5f0;--fg:#22201c;--muted:#7a756b;--line:#e2ddd2;--card:#fff;--accent:#6a5fd0;--ok:#15803d;--bad:#b91c1c}
-@media (prefers-color-scheme:dark){:root{--bg:#1a1918;--fg:#ebe7df;--muted:#9b968c;--line:#35332f;--card:#232220;--accent:#a99cff;--ok:#4ade80;--bad:#f87171}}
+:root{--bg:#f7f5f0;--fg:#22201c;--muted:#7a756b;--line:#e2ddd2;--card:#fff;--accent:#6a5fd0;--ok:#15803d;--bad:#b91c1c;--ins:#dcf3e1;--del:#fbe0e0;--chip:#efece5}
+@media (prefers-color-scheme:dark){:root{--bg:#1a1918;--fg:#ebe7df;--muted:#9b968c;--line:#35332f;--card:#232220;--accent:#a99cff;--ok:#4ade80;--bad:#f87171;--ins:#1f3a27;--del:#3d2222;--chip:#2c2a27}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line)}
-header h1{font-size:18px;margin:0;letter-spacing:.02em}
-header .who{font-size:13px;color:var(--muted)}
-header a{color:var(--accent)}
-main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
+header{display:flex;align-items:center;gap:18px;padding:12px 20px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:17px;margin:0}
+nav a{margin-right:14px;color:var(--fg);text-decoration:none;padding:4px 0;border-bottom:2px solid transparent}
+nav a.on{border-color:var(--accent)}
+.who{margin-left:auto;font-size:13px;color:var(--muted)}
+.who a,a{color:var(--accent)}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 80px}
+h2{font-size:18px;margin:0 0 6px}h3{font-size:15px;margin:22px 0 8px}
+.muted{color:var(--muted)}.st{font-size:13px;color:var(--muted)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
-.card h3{margin:0 0 4px;font-size:16px}
-.card .st{font-size:12px;color:var(--muted)}
-.pill{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;border:1px solid var(--line)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+tr.link{cursor:pointer}tr.link:hover{background:var(--card)}
+.pill{display:inline-block;font-size:12px;padding:0 8px;border-radius:10px;background:var(--chip);margin:1px 2px}
 button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg);cursor:pointer}
-pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:13px}
-.ok{color:var(--ok)}.bad{color:var(--bad)}
-.err{color:var(--bad)}
+button.p{background:var(--accent);color:#fff;border-color:var(--accent)}
+button:disabled{opacity:.5;cursor:default}
+textarea{width:100%;min-height:70px;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+select,input[type=search]{font:inherit;padding:5px 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.two{display:grid;grid-template-columns:3fr 2fr;gap:20px}@media (max-width:860px){.two{grid-template-columns:1fr}}
+.script{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 16px;max-height:70vh;overflow:auto;font-size:14px}
+.el{margin:6px 0}.el .who{font-weight:600;font-size:12px;letter-spacing:.04em}
+.ask{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px}
+.chg{border-top:1px solid var(--line);padding:8px 0}
+.chg.bad{opacity:.7}.prob{color:var(--bad);font-size:13px}
+.before{background:var(--del);padding:2px 6px;border-radius:4px;white-space:pre-wrap}
+.after{background:var(--ins);padding:2px 6px;border-radius:4px;white-space:pre-wrap}
+pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.err{color:var(--bad)}.ok{color:var(--ok)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:4px 12px;font-size:14px}
+.kv div:nth-child(odd){color:var(--muted)}
 </style>
 </head>
 <body>
 <header>
   <h1>Beatrice Studio</h1>
+  <nav id="nav"><a href="#/">Home</a><a href="#/scenes">Scenes</a><a href="#/catalog">Catalog</a></nav>
   <div class="who" id="who">…</div>
 </header>
-<main>
-  <div id="msg"></div>
-  <h2 style="font-size:16px">Modules</h2>
-  <div class="grid" id="modules"></div>
-  <div id="admin" hidden>
-    <h2 style="font-size:16px;margin-top:28px">System check</h2>
-    <p class="st">Calls Claude on Foundry and lists storage, using the app's own identity.</p>
-    <button onclick="runCheck()">Run check</button>
-    <div id="check"></div>
-  </div>
-</main>
+<main id="main"></main>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let ME = null;
 
-async function load() {
-  const r = await fetch('/api/me');
-  if (!r.ok) {
-    const j = await r.json().catch(() => ({}));
-    $('#who').textContent = '';
-    $('#msg').innerHTML = `<p class="err">${esc(j.detail || r.statusText)}</p>`;
-    return;
-  }
-  const me = await r.json();
-  $('#who').innerHTML = `${esc(me.name)} · <span class="pill">${esc(me.role)}</span>` +
-    (me.local ? ' · local' : ' · <a href="/.auth/logout">Sign out</a>') + ` · v${esc(me.version)}`;
-  $('#modules').innerHTML = me.modules.map(m => `
-    <div class="card"><h3>${esc(m.name)}</h3><div class="st">${esc(m.status)}</div><p>${esc(m.about)}</p></div>`).join('');
-  $('#admin').hidden = !me.abilities.includes('admin');
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail || r.statusText);
+  return j;
 }
+const can = a => ME && ME.abilities.includes(a);
+function fail(e) { $('#main').innerHTML = `<p class="err">${esc(e.message || e)}</p>`; }
 
+// ---------------------------------------------------------------- pages
+async function home() {
+  $('#main').innerHTML = `<h2>Modules</h2><div class="grid">${ME.modules.map(m => `
+    <div class="card"><b>${esc(m.name)}</b><div class="st">${esc(m.status)}</div><p>${esc(m.about)}</p></div>`).join('')}</div>
+    ${can('admin') ? `<h3>System check</h3><button onclick="runCheck()">Run check</button><div id="check"></div>` : ''}`;
+}
 async function runCheck() {
   $('#check').innerHTML = '<p class="st">Checking…</p>';
-  const r = await fetch('/api/check');
-  const j = await r.json();
-  if (!r.ok) { $('#check').innerHTML = `<p class="err">${esc(j.detail || r.statusText)}</p>`; return; }
-  const row = (k, v) => `<p><b>${k}</b>: <span class="${v.ok ? 'ok' : 'bad'}">${v.ok ? 'OK' : 'failed'}</span> ${esc(v.reply || v.detail || (v.containers || []).join(', '))}</p>`;
-  $('#check').innerHTML = row('Claude', j.claude) + row('Storage', j.storage);
+  try {
+    const j = await api('/api/check');
+    const row = (k, v) => `<p><b>${k}</b>: <span class="${v.ok ? 'ok' : 'err'}">${v.ok ? 'OK' : 'failed'}</span> ${esc(v.reply || v.detail || (v.containers || []).join(', '))}</p>`;
+    $('#check').innerHTML = row('Claude', j.claude) + row('Storage', j.storage);
+  } catch (e) { $('#check').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
 }
-load();
+
+async function sceneList() {
+  const j = await api('/api/scenes');
+  $('#main').innerHTML = `<h2>Scenes</h2><div class="st">Draft ${esc(j.draft)} · ${j.scenes.length} scenes</div>
+    <table><tr><th>#</th><th>Scene</th><th>Speaking</th><th>Words</th><th>Items</th></tr>
+    ${j.scenes.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'">
+      <td>${s.number}</td><td>${esc(s.heading)}<div class="st">${esc(s.id)}${s.beatbook ? ' · blocked' : ''}</div></td>
+      <td class="st">${esc(s.speakers.join(', '))}</td><td>${s.words}</td><td>${s.items || ''}</td></tr>`).join('')}</table>`;
+}
+
+async function scenePage(id) {
+  const s = await api('/api/scenes/' + encodeURIComponent(id));
+  $('#main').innerHTML = `<a href="#/scenes">← Scenes</a>
+    <h2>${s.number}. ${esc(s.heading)}</h2><div class="st">${esc(s.id)}${s.beatbook ? ' · blocked as ' + esc(s.beatbook) : ''} · ${s.words} words</div>
+    <div class="two"><div><h3>Script</h3><div class="script">${s.elements.map(e => e.kind === 'speech'
+        ? `<div class="el"><div class="who">${esc(e.who)}</div>${esc(e.text)}</div>`
+        : `<div class="el muted">${esc(e.text)}</div>`).join('')}</div></div>
+    <div><h3>Items in this scene (${s.items.length})</h3>${itemsTable(s.items)}
+      ${askPanel({scene: s.id}, 'e.g. "Add the props this scene needs" or "Which wardrobe is missing here?"')}</div></div>`;
+}
+
+function itemsTable(items) {
+  if (!items.length) return '<p class="st">None linked yet.</p>';
+  return `<table>${items.map(i => `<tr class="link" onclick="location.hash='#/item/${i.id}'">
+    <td><span class="pill">${esc(i.category)}</span></td><td>${esc(i.name)}<div class="st">${esc(i.id)}</div></td><td class="st">${esc(i.status)}</td></tr>`).join('')}</table>`;
+}
+
+let CAT = {items: [], categories: []};
+async function catalogPage() {
+  CAT = await api('/api/items');
+  $('#main').innerHTML = `<h2>Catalog</h2>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:8px 0">
+      <select id="cf" onchange="drawCatalog()"><option value="">All categories</option>${CAT.categories.map(c => `<option>${esc(c)}</option>`).join('')}</select>
+      <input id="cq" type="search" placeholder="Search" oninput="drawCatalog()">
+    </div><div id="clist"></div>
+    ${askPanel({}, 'e.g. "Add the four states of the Legacy dress as wardrobe, linked to their scenes"')}`;
+  drawCatalog();
+}
+function drawCatalog() {
+  const f = $('#cf').value, q = $('#cq').value.toLowerCase();
+  const rows = CAT.items.filter(i => (!f || i.category === f) && (!q || (i.name + i.id + i.description).toLowerCase().includes(q)));
+  $('#clist').innerHTML = `<div class="st">${rows.length} items</div><table><tr><th>Category</th><th>Item</th><th>Scenes</th><th>Status</th></tr>
+    ${rows.map(i => `<tr class="link" onclick="location.hash='#/item/${i.id}'"><td><span class="pill">${esc(i.category)}</span></td>
+      <td>${esc(i.name)}<div class="st">${esc(i.id)}</div></td><td>${i.scenes.length || '<span class="st">none</span>'}</td><td class="st">${esc(i.status)}</td></tr>`).join('')}</table>`;
+}
+
+async function itemPage(id) {
+  const it = await api('/api/items/' + encodeURIComponent(id));
+  const look = it.look || {};
+  $('#main').innerHTML = `<a href="#/catalog">← Catalog</a>
+    <h2>${esc(it.name)}</h2><div class="st"><span class="pill">${esc(it.category)}</span> ${esc(it.id)} · ${esc(it.status)}</div>
+    <div class="two"><div>
+      <h3>Details</h3><div class="kv">
+        <div>Description</div><div>${esc(it.description)}</div>
+        <div>Build</div><div>${esc(it.build)}</div>
+        ${Object.entries(look).filter(([k, v]) => v && (typeof v === 'string' ? v : v.length)).map(([k, v]) =>
+          `<div>look.${esc(k)}</div><div>${esc(Array.isArray(v) ? v.join(' · ') : v)}</div>`).join('')}
+      </div>
+      <h3>Scenes (${it.scene_details.length})</h3>
+      ${it.scene_details.length ? `<table>${it.scene_details.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'"><td>${s.number}</td><td>${esc(s.heading)}</td></tr>`).join('')}</table>` : '<p class="st">Not linked to any scene yet.</p>'}
+    </div><div>${askPanel({item: it.id}, 'e.g. "Describe this from the script" or "Link this to every scene it appears in"')}</div></div>`;
+}
+
+// ---------------------------------------------------------------- ask
+let SCOPE = {}, PROP = null;
+function askPanel(scope, hint) {
+  SCOPE = scope;
+  if (!can('ask')) return '';
+  return `<h3>Ask</h3><div class="ask"><textarea id="q" placeholder="${esc(hint)}"></textarea>
+    <div style="margin-top:6px;display:flex;gap:8px;align-items:center"><button class="p" id="askb" onclick="doAsk()">Ask</button><span class="st" id="askst"></span></div>
+    <div id="prop"></div></div>`;
+}
+async function doAsk() {
+  const prompt = $('#q').value.trim(); if (!prompt) return;
+  $('#askb').disabled = true; $('#askst').textContent = 'Thinking… (searching the script, usually 20–60 s)'; $('#prop').innerHTML = '';
+  try { PROP = await api('/api/ask', {...SCOPE, prompt}); drawProposal(); $('#askst').textContent = ''; }
+  catch (e) { $('#askst').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $('#askb').disabled = false;
+}
+function describe(c) {
+  if (c.op === 'add_item') return `Add <b>${esc(c.item)}</b> <span class="pill">${esc(c.category)}</span> “${esc(c.name)}”<div class="after">${esc(c.value)}</div>`;
+  if (c.op === 'link_scene') return `Link <b>${esc(c.item)}</b> to scene <b>${esc(c.scene)}</b>`;
+  if (c.op === 'unlink_scene') return `Unlink <b>${esc(c.item)}</b> from scene <b>${esc(c.scene)}</b>`;
+  const before = Array.isArray(c.current) ? c.current.join('\n') : (c.current ?? '');
+  return `Set <b>${esc(c.item)}</b> · ${esc(c.field)}${before ? `<div class="before">${esc(before)}</div>` : ''}<div class="after">${esc(c.value)}</div>`;
+}
+function drawProposal() {
+  const p = PROP;
+  $('#prop').innerHTML = `<div style="margin-top:10px">${esc(p.summary).replace(/\n/g, '<br>')}</div>
+    ${p.searches && p.searches.length ? `<div class="st">Searched: ${p.searches.map(esc).join(' · ')}</div>` : ''}
+    ${p.changes.map((c, i) => `<div class="chg ${c.problem ? 'bad' : ''}"><label><input type="checkbox" class="acc" value="${i}" ${c.problem ? 'disabled' : 'checked'}> ${describe(c)}</label>
+      <div class="st">${esc(c.reason)}</div>${c.problem ? `<div class="prob">${esc(c.problem)}</div>` : ''}</div>`).join('')}
+    ${p.changes.length && can('edit') ? `<button class="p" onclick="applyProp()">Apply selected</button>` : ''}
+    <div class="st">${p.usage.in.toLocaleString()} tokens in · ${p.usage.out.toLocaleString()} out</div>`;
+}
+async function applyProp() {
+  const accepted = [...document.querySelectorAll('.acc:checked')].map(x => +x.value);
+  try {
+    const r = await api(`/api/proposals/${PROP.id}/apply`, {accepted});
+    const bad = r.applied.filter(a => !a.ok);
+    $('#prop').innerHTML = `<p class="ok">Applied ${r.applied.length - bad.length} change(s).</p>${bad.map(b => `<p class="err">#${b.index}: ${esc(b.detail)}</p>`).join('')}
+      ${can('commit') ? `<button onclick="doCommit()">Commit &amp; push</button>` : ''}<pre id="clog" hidden></pre>`;
+    setTimeout(route, 1200);
+  } catch (e) { $('#prop').insertAdjacentHTML('beforeend', `<p class="err">${esc(e.message)}</p>`); }
+}
+async function doCommit() {
+  try { const r = await api('/api/commit', {message: 'Studio: ' + (PROP?.prompt || 'catalog changes').slice(0, 72)}); const l = $('#clog'); if (l) { l.hidden = false; l.textContent = r.log; } else alert(r.log); }
+  catch (e) { alert(e.message); }
+}
+
+// ---------------------------------------------------------------- routing
+async function route() {
+  const h = location.hash || '#/';
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === h.split('/').slice(0, 2).join('/') || (a.getAttribute('href') === '#/catalog' && h.startsWith('#/item')) || (a.getAttribute('href') === '#/scenes' && h.startsWith('#/scene/'))));
+  try {
+    if (h.startsWith('#/scenes')) return await sceneList();
+    if (h.startsWith('#/scene/')) return await scenePage(decodeURIComponent(h.slice(8)));
+    if (h.startsWith('#/catalog')) return await catalogPage();
+    if (h.startsWith('#/item/')) return await itemPage(decodeURIComponent(h.slice(7)));
+    return await home();
+  } catch (e) { fail(e); }
+}
+
+(async () => {
+  try { ME = await api('/api/me'); }
+  catch (e) { $('#who').textContent = ''; return fail(e); }
+  $('#who').innerHTML = `${esc(ME.name)} · <span class="pill">${esc(ME.role)}</span>` + (ME.local ? ' · local' : ' · <a href="/.auth/logout">Sign out</a>') + ` · v${esc(ME.version)}`;
+  window.addEventListener('hashchange', route);
+  route();
+})();
 </script>
 </body>
 </html>
