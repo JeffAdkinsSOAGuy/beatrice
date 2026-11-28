@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.2.2 (backbone, online repo)"
+VERSION = "0.3.0 (previs viewer)"
 
 
 def _repo_or_503():
@@ -201,3 +201,20 @@ def commit(body: dict = Body(default={}), user: User = Depends(require("commit")
             if code:
                 break
     return {"log": "\n\n".join(log)}
+
+
+# ---------------------------------------------------------------- previs (the beat book viewer)
+# The existing viewer (Previs/beatbook.html) loads 'beatbook.json' from beside itself, so the
+# Studio serves both from the story repo, always the current versions.
+
+@app.get("/previs/")
+def previs_viewer(user: User = Depends(require("read"))):
+    _repo_or_503()
+    return FileResponse(repo.require_repo() / "Previs" / "beatbook.html", media_type="text/html")
+
+
+@app.get("/previs/beatbook.json")
+def previs_data(user: User = Depends(require("read"))):
+    _repo_or_503()
+    return FileResponse(repo.beatbook_path(), media_type="application/json",
+                        headers={"Cache-Control": "no-store"})

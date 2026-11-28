@@ -46,7 +46,7 @@ pre{background:var(--card);border:1px solid var(--line);border-radius:8px;paddin
 <body>
 <header>
   <h1>Beatrice Studio</h1>
-  <nav id="nav"><a href="#/">Home</a><a href="#/scenes">Scenes</a><a href="#/catalog">Catalog</a></nav>
+  <nav id="nav"><a href="#/">Home</a><a href="#/scenes">Scenes</a><a href="#/catalog">Catalog</a><a href="#/previs">Previs</a></nav>
   <div class="who" id="who">…</div>
 </header>
 <main id="main"></main>
@@ -94,6 +94,7 @@ async function scenePage(id) {
   const s = await api('/api/scenes/' + encodeURIComponent(id));
   $('#main').innerHTML = `<a href="#/scenes">← Scenes</a>
     <h2>${s.number}. ${esc(s.heading)}</h2><div class="st">${esc(s.id)}${s.beatbook ? ' · blocked as ' + esc(s.beatbook) : ''} · ${s.words} words</div>
+    ${s.beatbook ? `<p><button class="p" onclick="location.hash='#/previs/${previsHash(s.beatbook)}'">Open blocking: plan, beats, paths, cameras</button></p>` : ''}
     <div class="two"><div><h3>Script</h3><div class="script">${s.elements.map(e => e.kind === 'speech'
         ? `<div class="el"><div class="who">${esc(e.who)}</div>${esc(e.text)}</div>`
         : `<div class="el muted">${esc(e.text)}</div>`).join('')}</div></div>
@@ -141,6 +142,13 @@ async function itemPage(id) {
       <h3>Scenes (${it.scene_details.length})</h3>
       ${it.scene_details.length ? `<table>${it.scene_details.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'"><td>${s.number}</td><td>${esc(s.heading)}</td></tr>`).join('')}</table>` : '<p class="st">Not linked to any scene yet.</p>'}
     </div><div>${askPanel({item: it.id}, 'e.g. "Describe this from the script" or "Link this to every scene it appears in"')}</div></div>`;
+}
+
+// ---------------------------------------------------------------- previs
+const previsHash = id => id.replace(/[^A-Za-z0-9]+/g, '-');   // the viewer's own scene links
+function previsPage(hash) {
+  $('#main').innerHTML = `<div class="st" style="margin-bottom:6px">The beat book viewer: set plan and marks, beats with moves and paths (use the time slider), cameras and the cut. It reads the current beat book from the story repo.</div>
+    <iframe src="/previs/${hash ? '#' + esc(hash) : ''}" title="Beat book" style="width:100%;height:calc(100vh - 150px);border:1px solid var(--line);border-radius:10px;background:#fff"></iframe>`;
 }
 
 // ---------------------------------------------------------------- ask
@@ -199,6 +207,7 @@ async function route() {
     if (h.startsWith('#/scene/')) return await scenePage(decodeURIComponent(h.slice(8)));
     if (h.startsWith('#/catalog')) return await catalogPage();
     if (h.startsWith('#/item/')) return await itemPage(decodeURIComponent(h.slice(7)));
+    if (h.startsWith('#/previs')) return previsPage(h.slice(9));
     return await home();
   } catch (e) { fail(e); }
 }
