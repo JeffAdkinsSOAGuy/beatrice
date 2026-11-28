@@ -26,14 +26,14 @@ def _repo_or_503():
     if not repo.repo_dir():
         try:
             repo.ensure_clone()
-        except RuntimeError as e:
-            raise HTTPException(503, str(e))
+        except Exception as e:  # any failure becomes a readable message, not a crash
+            raise HTTPException(503, f"Couldn't get the story repo: {e}")
         if not repo.repo_dir():
             raise HTTPException(503, "The story repo isn't connected to this Studio yet.")
     try:
         repo.sync(max_age=60)
-    except RuntimeError as e:
-        raise HTTPException(503, str(e))
+    except Exception as e:
+        raise HTTPException(503, f"Couldn't update from GitHub: {e}")
     if not scenes.load():
         raise HTTPException(503, "No scene registry yet.")
 
