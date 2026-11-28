@@ -19,6 +19,9 @@ param googleClientId string = ''
 param foundryResource string = 'jma0426'
 
 param claudeDeployment string = 'claude-opus-5-5-A'
+
+@description('The story repo the Studio reads and commits to.')
+param repoUrl string = 'https://github.com/JeffAdkinsSOAGuy/beatrice.git'
 param imageDeployment string = 'gpt-image-2'
 
 @description('App Service plan SKU. B1 is the smallest that supports always-on.')
@@ -108,6 +111,11 @@ resource site 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'AZURE_IMAGE_DEPLOYMENT', value: imageDeployment }
         { name: 'STUDIO_STORAGE', value: storage.name }
         { name: 'GOOGLE_PROVIDER_AUTHENTICATION_SECRET', value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=google-client-secret)' }
+        // The story repo: cloned into persistent /home on start, pulled before reads, pushed on commit.
+        { name: 'GITHUB_TOKEN', value: '@Microsoft.KeyVault(VaultName=${vault.name};SecretName=github-token)' }
+        { name: 'STUDIO_REPO_URL', value: repoUrl }
+        { name: 'STUDIO_REPO_DIR', value: '/home/repo/beatrice' }
+        { name: 'STUDIO_STATE_DIR', value: '/home/studio-state' }
         // STUDIO_ROLES (email -> role) is set by deploy.ps1, never in this file.
       ]
     }

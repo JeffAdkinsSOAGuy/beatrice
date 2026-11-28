@@ -70,7 +70,24 @@ CHANGE_SCHEMA = {
     "additionalProperties": False,
 }
 
-PROPOSALS: dict = {}  # in memory; a proposal lives until it is applied or the app restarts
+def _prop_path(pid: str):
+    d = repo.state_dir() / "proposals"
+    d.mkdir(exist_ok=True)
+    if not pid.isalnum():
+        raise KeyError("Bad proposal id.")
+    return d / f"{pid}.json"
+
+
+def save_proposal(p: dict) -> None:
+    """On disk, not in memory: the app runs several workers, and Apply may reach another one."""
+    _prop_path(p["id"]).write_text(json.dumps(p, ensure_ascii=False), encoding="utf-8")
+
+
+def load_proposal(pid: str) -> dict:
+    path = _prop_path(pid)
+    if not path.exists():
+        raise KeyError("That proposal has expired. Ask again.")
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _scene_block(scene_id: str, limit_words: int = 6000) -> str:
@@ -226,11 +243,12 @@ def propose(scope: dict, prompt: str, user_email: str) -> dict:
         changes.append({**ch, "problem": _validate(ch, item_ids, scene_ids, cats),
                         "current": _current(ch, bb)})
     pid = uuid.uuid4().hex[:10]
-    PROPOSALS[pid] = {"id": pid, "scope": scope, "prompt": prompt, "summary": data["summary"],
+    prop = {"id": pid, "scope": scope, "prompt": prompt, "summary": data["summary"],
                       "changes": changes, "by": user_email,
                       "at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                       "usage": usage, "searches": searches}
-    return PROPOSALS[pid]
+    save_proposal(prop)
+    return prop
 
 
 def _set_path(entry: dict, field: str, value: str) -> None:
@@ -245,10 +263,24 @@ def _set_path(entry: dict, field: str, value: str) -> None:
     target[keys[-1]] = value
 
 
-def apply(pid: str, accepted: list[int]) -> dict:
-    p = PROPOSALS.get(pid)
-    if not p:
-        raise KeyError("That proposal has expired. Ask again.")
+def apply(pid: str, accepted: list[int], user_name: str = "") -> dict:
+    """Online: fetch GitHub's latest, apply, commit and push, all under one lock.
+    Locally: apply to the working copy; Commit is a separate step."""
+    p = load_proposal(pid)
+    with repo.lock():
+        if repo.online():
+            repo.sync_locked()
+        result = _apply_locked(pid, p, accepted)
+        ok = [d for d in result["applied"] if d["ok"]]
+        if repo.online() and ok:
+            first = (p.get("prompt") or "catalog changes").strip().splitlines()[0][:72]
+            msg = (f"Studio: {first}\n\n{len(ok)} change(s) accepted in Beatrice Studio"
+                   + (f" by {user_name}." if user_name else "."))
+            result["commit"] = repo.commit_and_push_locked(["Previs/beatbook.json"], msg)
+        return result
+
+
+def _apply_locked(pid: str, p: dict, accepted: list[int]) -> dict:
     bb = repo.load_beatbook()
     item_ids = {e["id"] for e in bb["catalog"]}
     scene_ids = {s["id"] for s in scenes.load()["scenes"]}
@@ -276,5 +308,5 @@ def apply(pid: str, accepted: list[int]) -> dict:
                 e["scenes"] = [s for s in e.get("scenes", []) if s != ch["scene"]]
         done.append({"index": i, "ok": True})
     repo.save_beatbook(bb)
-    del PROPOSALS[pid]
+    _prop_path(pid).unlink(missing_ok=True)
     return {"applied": done}

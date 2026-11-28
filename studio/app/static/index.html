@@ -178,8 +178,8 @@ async function applyProp() {
   try {
     const r = await api(`/api/proposals/${PROP.id}/apply`, {accepted});
     const bad = r.applied.filter(a => !a.ok);
-    $('#prop').innerHTML = `<p class="ok">Applied ${r.applied.length - bad.length} change(s).</p>${bad.map(b => `<p class="err">#${b.index}: ${esc(b.detail)}</p>`).join('')}
-      ${can('commit') ? `<button onclick="doCommit()">Commit &amp; push</button>` : ''}<pre id="clog" hidden></pre>`;
+    $('#prop').innerHTML = `<p class="ok">Applied ${r.applied.length - bad.length} change(s).${r.commit ? ` Saved to GitHub (commit ${esc(r.commit)}).` : ''}</p>${bad.map(b => `<p class="err">#${b.index}: ${esc(b.detail)}</p>`).join('')}
+      ${can('commit') && !ME.online_repo ? `<button onclick="doCommit()">Commit &amp; push</button>` : ''}<pre id="clog" hidden></pre>`;
     setTimeout(route, 1200);
   } catch (e) { $('#prop').insertAdjacentHTML('beforeend', `<p class="err">${esc(e.message)}</p>`); }
 }

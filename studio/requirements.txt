@@ -4,3 +4,4 @@ gunicorn>=22
 anthropic>=2.14
 azure-identity>=1.17
 azure-storage-blob>=12.20
+dulwich>=1.2

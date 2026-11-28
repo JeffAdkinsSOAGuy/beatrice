@@ -10,7 +10,6 @@ On Azure it runs on App Service behind Google sign-in (see infra/).
 """
 
 import os
-import subprocess
 from pathlib import Path
 
 from fastapi import Body, Depends, FastAPI, HTTPException
@@ -20,16 +19,33 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.2.0 (backbone)"
+VERSION = "0.2.2 (backbone, online repo)"
 
 
 def _repo_or_503():
     if not repo.repo_dir():
-        raise HTTPException(503, "The story repo isn't connected to this Studio yet.")
+        try:
+            repo.ensure_clone()
+        except RuntimeError as e:
+            raise HTTPException(503, str(e))
+        if not repo.repo_dir():
+            raise HTTPException(503, "The story repo isn't connected to this Studio yet.")
+    try:
+        repo.sync(max_age=60)
+    except RuntimeError as e:
+        raise HTTPException(503, str(e))
     if not scenes.load():
         raise HTTPException(503, "No scene registry yet.")
 
 app = FastAPI(title="Beatrice Studio", version=VERSION, docs_url=None, redoc_url=None)
+
+
+@app.on_event("startup")
+def _clone_on_start():
+    try:
+        print("story repo:", repo.ensure_clone(), flush=True)
+    except Exception as e:  # the app still starts; pages report the problem
+        print("story repo: clone failed:", e, flush=True)
 
 MODULES = [
     {"id": "script", "name": "Script", "status": "partly built (local tools)",
@@ -59,7 +75,7 @@ def health():
 def me(user: User = Depends(current_user)):
     return {"email": user.email, "name": user.name, "role": user.role,
             "abilities": sorted(user.abilities), "modules": MODULES, "version": VERSION,
-            "local": os.environ.get("STUDIO_LOCAL_DEV") == "1"}
+            "local": os.environ.get("STUDIO_LOCAL_DEV") == "1", "online_repo": repo.online()}
 
 
 @app.get("/api/check")
@@ -157,31 +173,31 @@ def post_ask(body: dict = Body(...), user: User = Depends(require("ask"))):
 def apply_proposal(pid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
     _repo_or_503()
     try:
-        return ask.apply(pid, [int(i) for i in body.get("accepted", [])])
+        return ask.apply(pid, [int(i) for i in body.get("accepted", [])], user.name)
     except KeyError as e:
         raise HTTPException(404, str(e))
+    except RuntimeError as e:
+        raise HTTPException(502, str(e))
 
 
 @app.post("/api/commit")
 def commit(body: dict = Body(default={}), user: User = Depends(require("commit"))):
-    """Commit and push the catalog and scene registry."""
-    root = repo.require_repo()
-
-    def git(*a):
-        r = subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
-        return r.returncode, (r.stdout + r.stderr).strip()
-
+    """Commit and push the catalog and scene registry (local only; online, Apply saves to GitHub)."""
+    if repo.online():
+        return {"log": "Online, accepted changes are saved to GitHub as soon as you apply them."}
+    repo.require_repo()
     paths = ["Previs/beatbook.json", "Script/scenes.json"]
-    git("add", *paths)
-    code, diff = git("diff", "--cached", "--quiet", "--", *paths)
-    if code == 0:
-        return {"log": "Nothing to commit."}
     msg = (body.get("message") or "Studio: catalog changes").strip()
     msg += f"\n\nAccepted in Beatrice Studio by {user.name}."
     log = []
-    for args in (("commit", "-m", msg), ("pull", "--rebase", "--autostash"), ("push",)):
-        code, out = git(*args)
-        log.append(f"$ git {args[0]}\n{out}")
-        if code:
-            break
+    with repo.lock():
+        repo.git("add", *paths)
+        code, _ = repo.git("diff", "--cached", "--quiet", "--", *paths)
+        if code == 0:
+            return {"log": "Nothing to commit."}
+        for args in (("commit", "-m", msg), ("pull", "--rebase", "--autostash"), ("push",)):
+            code, out = repo.git(*args)
+            log.append(f"$ git {args[0]}\n{out}")
+            if code:
+                break
     return {"log": "\n\n".join(log)}
