@@ -495,7 +495,10 @@
         "figure": "About 165 cm, slight and quick, light on her feet, leaning forward with curiosity. Hair loosely swept up. Her skin is glazed antique china, like a Victorian porcelain doll come to life: smooth, hard, high-gloss glaze with sharp specular highlights from the light; fine hairline crazing at the temples, forehead and neck; rosy blush and lips painted on over the glaze in fine brushstrokes; finely painted eyebrows and lashes; large luminous green glass eyes with the depth of paperweight glass, slightly inset. Beneath the porcelain, a grown woman's face with mature adult bone structure, expressive and alive. The same glazed porcelain on her neck and hands.",
         "default_costume": "A pale gold silk blouse with a daring modern touch and a narrow dark skirt to the ankle. Edwardian London with a hint of the future."
       },
-      "looks": {}
+      "looks": {
+        "face": "Previs/Looks/char.felicity/face.png",
+        "face_from": "face_08_1.png"
+      }
     },
     {
       "id": "char.young_beatrice",
