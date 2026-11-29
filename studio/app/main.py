@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.4.2 (looks: one-click choose)"
+VERSION = "0.4.3 (looks: enlarge to view)"
 
 
 def _repo_or_503():
