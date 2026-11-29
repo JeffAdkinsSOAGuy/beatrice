@@ -358,6 +358,9 @@
           },
           "ward.beatrice_spring": {
             "front": "Previs/Looks/char.beatrice/ward.beatrice_spring/front.png"
+          },
+          "ward.beatrice_cd1908_suit": {
+            "front": "Previs/Looks/char.beatrice/ward.beatrice_cd1908_suit/front.png"
           }
         },
         "views_from": {
@@ -369,6 +372,9 @@
             "three_quarter_left": "three_quarter_left_1.png"
           },
           "ward.beatrice_spring": {
+            "front": "front_2.png"
+          },
+          "ward.beatrice_cd1908_suit": {
             "front": "front_2.png"
           }
         }
