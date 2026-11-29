@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.4.4 (looks: enlarge, rate-limit retries)"
+VERSION = "0.5.0 (concept images for any item)"
 
 
 def _repo_or_503():
@@ -288,3 +288,24 @@ def image(p: str, user: User = Depends(require("read"))):
             raise HTTPException(404, "No such image.")
         raise HTTPException(502, f"Couldn't load the image: {e}")
     return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
+
+
+# ---------------------------------------------------------------- concept images (sets, gowns, props...)
+
+@app.get("/api/concepts/{cid}")
+def concepts_state(cid: str, user: User = Depends(require("read"))):
+    _repo_or_503()
+    return _looks_call(looks.concept_state, cid)
+
+
+@app.post("/api/concepts/{cid}/generate")
+def concepts_generate(cid: str, body: dict = Body(default={}), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    takes = max(1, min(4, int(body.get("takes", 2))))
+    return {"job": _looks_call(looks.start_concepts, cid, takes)}
+
+
+@app.post("/api/concepts/{cid}/choose")
+def concepts_choose(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    return _looks_call(looks.choose_concept, cid, body["file"], user.name)

@@ -32,12 +32,16 @@ How you work:
   follow the existing pattern: char.<name>, ward.<what>, prop.<what>, set.<place>,
   piece.<what>, dress.<what>, fx.<what>, light.<what>.
 - Link items to scenes with scene registry ids (sc....), never with scene numbers.
+- Images: for characters, look.prompt is the headshot prompt with [FACE] where each look.faces line
+  goes. For every other item, look.prompt is its concept-image prompt (a set's establishing view, a
+  gown on a dress form, a prop reference); put [VARIANT] where each look.variants line goes, or leave
+  look.prompt empty to use one built from the description. Keep prompts photographic and period-accurate.
 - If the request is a question rather than a change, answer it in the summary and propose no
   changes.
 
 Operations:
-- set_field: change one field of an existing item. `field` is one of: {fields}. For look.faces
-  give one face line per line of `value`; for look.wearer give character ids separated by commas.
+- set_field: change one field of an existing item. `field` is one of: {fields}. For look.faces and look.variants
+  give one line per line of `value` (look.variants are variation lines for an item's concept images); for look.wearer give character ids separated by commas.
 - add_item: a new item. `item` is the new id, `category` one of: {categories}; `name` and
   `value` (its description) required.
 - link_scene / unlink_scene: `item` and `scene` (a registry id).
@@ -256,7 +260,7 @@ def _set_path(entry: dict, field: str, value: str) -> None:
     target = entry
     for k in keys[:-1]:
         target = target.setdefault(k, {})
-    if field == "look.faces":
+    if field in ("look.faces", "look.variants"):
         value = [ln.strip() for ln in value.splitlines() if ln.strip()]
     elif field == "look.wearer":
         value = [v.strip() for v in value.split(",") if v.strip()]

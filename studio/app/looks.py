@@ -353,3 +353,99 @@ def start_views(cid: str, costume_id: str, views: list[str], per_view: int) -> s
             tasks.append((name, lambda p=p, refs=refs, name=name:
                           storage.put(f"{prefix}/{name}", generate(p, VIEW_SIZE, refs, transparent=True))))
     return _run(cid, f"Views: {e['name']} / {cos['name']}", tasks)
+
+
+# ---------------------------------------------------------------- concept images for any item
+# Sets, gowns, props, dressing, effects, lighting: the same generate -> enlarge -> choose flow.
+# Candidates: Looks/<id>/candidates/concept_NN_k.png. Chosen: Previs/Looks/<id>/concept.png,
+# recorded as looks.concept / looks.concept_from.
+
+PERIOD = "London, 1907-08 (Edwardian) unless stated otherwise; every object period-accurate."
+AVOID = "Avoid: modern objects, plastic, printed captions, logos, watermarks; no people unless stated."
+FRAMING = {
+    "set": ("1536x1024", "Production design concept, photographic. A wide establishing view of the whole place "
+                         "at eye level, empty of people, natural light from its own sources."),
+    "set_piece": ("1024x1024", "Set design reference, photographic. The single piece of furniture or architecture, "
+                               "three-quarter view, in a plain neutral studio, no people."),
+    "set_dressing": ("1024x1024", "Set dressing reference, photographic. The objects as they would sit in the room, "
+                                  "three-quarter view, plain neutral backdrop, no people."),
+    "prop": ("1024x1024", "Prop reference photograph. The single object, three-quarter view on a plain neutral "
+                          "background, sharp detail, no hands, no people."),
+    "wardrobe": ("1024x1536", "Costume design reference, photographic. The complete costume displayed on a "
+                              "dressmaker's form (no person), full length, front view, plain studio backdrop; every "
+                              "detail of fabric, trim and fastening visible."),
+    "fx": ("1536x1024", "Visual-effects concept frame, cinematic and photographic, showing the effect happening in "
+                        "its setting."),
+    "lighting": ("1536x1024", "Lighting study, photographic. The setting lit exactly as described, empty of people."),
+}
+
+
+def concept_prompts(e: dict) -> tuple[list[str], str]:
+    """(prompts, size) for an item: its own look.prompt if set, else built from its details."""
+    cat = e.get("category", "")
+    if cat not in FRAMING:
+        raise ValueError(f"Concept images aren't set up for '{cat}' items.")
+    size, framing = FRAMING[cat]
+    look = e.get("look") or {}
+    base = (look.get("prompt") or "").strip()
+    if not base:
+        bits = [framing, f"Subject: {e.get('name', '')}.", (e.get("description") or "").strip()]
+        if look.get("costume"):
+            bits.append(f"The costume: {look['costume'].rstrip('.')}.")
+        bits.append(f"{look['era']}." if look.get("era") else PERIOD)
+        bits.append(AVOID)
+        base = " ".join(b for b in bits if b)
+    variants = [v for v in (look.get("variants") or []) if v.strip()]
+    if not variants:
+        return [base.replace("[VARIANT]", "").strip()], size
+    if "[VARIANT]" in base:
+        return [base.replace("[VARIANT]", v) for v in variants], size
+    return [f"{base} {v}" for v in variants], size
+
+
+def concept_state(cid: str) -> dict:
+    bb = repo.load_beatbook()
+    e = _entry(bb, cid)
+    lk = e.get("looks") or {}
+    try:
+        prompts, size = concept_prompts(e)
+        err = ""
+    except ValueError as x:
+        prompts, size, err = [], "", str(x)
+    return {"id": cid, "name": e["name"], "category": e.get("category", ""), "prompts": prompts, "size": size,
+            "error": err, "own_prompt": bool((e.get("look") or {}).get("prompt")),
+            "candidates": storage.list_names(f"Looks/{cid}/candidates"),
+            "concept": lk.get("concept"), "concept_from": lk.get("concept_from"), "jobs": jobs_for(cid)}
+
+
+def start_concepts(cid: str, takes: int = 2) -> str:
+    bb = repo.load_beatbook()
+    e = _entry(bb, cid)
+    prompts, size = concept_prompts(e)
+    prefix = f"Looks/{cid}/candidates"
+    tasks, taken = [], set()
+    for i, p in enumerate(prompts, 1):
+        for _ in range(takes if len(prompts) == 1 else 1):
+            name = storage.next_name(prefix, f"concept_{i:02d}")
+            while name in taken:
+                k = int(name.rsplit("_", 1)[1].split(".")[0]) + 1
+                name = f"concept_{i:02d}_{k}.png"
+            taken.add(name)
+            tasks.append((name, lambda p=p, name=name: storage.put(f"{prefix}/{name}", generate(p, size))))
+    return _run(cid, f"Concepts: {e['name']}", tasks)
+
+
+def choose_concept(cid: str, candidate: str, user_name: str = "") -> dict:
+    bb = repo.load_beatbook()
+    e = _entry(bb, cid)
+    if (e.get("looks") or {}).get("concept_from") == candidate:
+        return {"concept": e["looks"]["concept"], "commit": None, "unchanged": True}
+    root = _cfg(bb).get("root", "Previs/Looks")
+    data = storage.get(f"Looks/{cid}/candidates/{candidate}")
+    dst = f"{root}/{cid}/concept.png"
+
+    def record(lk):
+        lk["concept"] = dst
+        lk["concept_from"] = candidate
+    commit = _save_choice(cid, dst, data, record, f"Concept: {e['name']}", user_name)
+    return {"concept": dst, "commit": commit}

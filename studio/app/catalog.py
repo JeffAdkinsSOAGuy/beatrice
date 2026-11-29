@@ -15,7 +15,7 @@ from . import repo, scenes
 EDITABLE = {
     "name", "description", "status", "build",
     "look.prompt", "look.faces", "look.figure", "look.default_costume",
-    "look.costume", "look.era", "look.wearer",
+    "look.costume", "look.era", "look.wearer", "look.variants",
 }
 
 

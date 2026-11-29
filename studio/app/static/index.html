@@ -142,8 +142,57 @@ async function itemPage(id) {
       <h3>Scenes (${it.scene_details.length})</h3>
       ${it.scene_details.length ? `<table>${it.scene_details.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'"><td>${s.number}</td><td>${esc(s.heading)}</td></tr>`).join('')}</table>` : '<p class="st">Not linked to any scene yet.</p>'}
     </div><div>${askPanel({item: it.id}, 'e.g. "Describe this from the script" or "Link this to every scene it appears in"')}</div></div>
-    ${['character', 'extra'].includes(it.category) ? `<h3>Looks</h3><div id="looks"><p class="st">Loading…</p></div>` : ''}`;
+    ${['character', 'extra'].includes(it.category) ? `<h3>Looks</h3><div id="looks"><p class="st">Loading…</p></div>`
+      : it.category !== 'animation' ? `<h3>Concept images</h3><div id="concepts"><p class="st">Loading…</p></div>` : ''}`;
   if (['character', 'extra'].includes(it.category)) loadLooks(it.id);
+  else if (it.category !== 'animation') loadConcepts(it.id);
+}
+
+// ---------------------------------------------------------------- concept images (sets, gowns, props...)
+let CP = null, CPtimer = null, CPsaving = false;
+async function loadConcepts(cid) {
+  clearTimeout(CPtimer);
+  try { CP = await api('/api/concepts/' + encodeURIComponent(cid)); } catch (e) { $('#concepts').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (!$('#concepts')) return;
+  drawConcepts();
+  if (CP.jobs.some(j => j.items.some(i => i.status === 'queued' || i.status === 'running'))) CPtimer = setTimeout(() => loadConcepts(cid), 4000);
+}
+function drawConcepts() {
+  for (const k in GALLERIES) delete GALLERIES[k];
+  const C = CP, n = C.prompts.length, many = n > 1;
+  if (C.error) { $('#concepts').innerHTML = `<p class="st">${esc(C.error)}</p>`; return; }
+  $('#concepts').innerHTML = `<div class="card">
+    <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
+      ${C.concept ? `<div><img src="${imgUrl(C.concept)}" style="max-width:260px;max-height:200px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in" onclick="openBox('gc',0)"><div class="st">Chosen: ${esc(C.concept_from || '')}</div></div>` : '<span class="st">No concept chosen yet.</span>'}
+      <div style="flex:1;min-width:240px">
+        ${can('edit') ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          ${many ? '' : `<label class="st">takes <input id="cptakes" type="number" min="1" max="4" value="2" style="width:44px"></label>`}
+          <button class="p" onclick="genConcepts()">Generate ${many ? n + ' variants' : 'concepts'}</button></div>` : ''}
+        <details style="margin-top:8px"><summary class="st">Prompt${C.own_prompt ? ' (the item’s own look.prompt)' : ' (built from the description; set look.prompt with Ask to change it)'} · ${esc(C.size)}</summary>
+          ${C.prompts.map(p => `<p class="st">${esc(p)}</p>`).join('')}</details>
+      </div>
+    </div>
+    <div style="margin-top:10px">${thumbs(C.candidates.map(x => [`Looks/${C.id}/candidates/${x}`, x]), C.concept_from, x => chooseConcept(x))}</div>
+    <div id="cpsave" class="st" style="margin-top:6px"></div>
+  </div>
+  ${C.jobs.length ? `<div class="card" style="margin-top:12px"><b>Jobs</b>${C.jobs.map(j => `<div class="st" style="margin-top:6px"><b>${esc(j.title)}</b><br>${j.items.map(i =>
+    `<span class="${i.status === 'done' ? 'ok' : (i.status === 'error' || i.status === 'blocked') ? 'err' : ''}">${esc(i.label)}: ${esc(i.status)}${i.msg ? ' — ' + esc(i.msg) : ''}</span>`).join('<br>')}</div>`).join('')}</div>` : ''}`;
+  if (C.concept) GALLERIES.gc = {items: [{p: C.concept, name: C.concept_from || 'chosen'}], chosen: C.concept_from || 'chosen', choose: () => {}};
+}
+async function genConcepts() {
+  const t = $('#cptakes');
+  try { await api(`/api/concepts/${encodeURIComponent(CP.id)}/generate`, {takes: t ? +t.value || 2 : 1}); loadConcepts(CP.id); } catch (e) { alert(e.message); }
+}
+async function chooseConcept(name) {
+  if (CPsaving) return;
+  CPsaving = true; document.body.style.cursor = 'progress';
+  const note = $('#cpsave'); if (note) note.innerHTML = `<b>Saving ${esc(name)} to GitHub…</b> (uploading the image and committing; about 10–20 seconds)`;
+  let msg;
+  try { const r = await api(`/api/concepts/${encodeURIComponent(CP.id)}/choose`, {file: name}); msg = `<span class="ok">✓ ${esc(name)} saved${r.commit ? ' (commit ' + esc(r.commit) + ')' : ''}.</span>`; }
+  catch (e) { msg = `<span class="err">${esc(e.message)}</span>`; }
+  CPsaving = false; document.body.style.cursor = '';
+  await loadConcepts(CP.id);
+  const n = $('#cpsave'); if (n) n.innerHTML = msg;
 }
 
 // ---------------------------------------------------------------- looks (the face application)
