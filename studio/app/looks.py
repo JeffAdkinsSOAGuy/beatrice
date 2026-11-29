@@ -180,6 +180,8 @@ def _save_choice(cid: str, repo_path: str, data: bytes, record, message: str, us
 
 def choose_face(cid: str, candidate: str, user_name: str = "") -> dict:
     bb = repo.load_beatbook()
+    if (_entry(bb, cid).get("looks") or {}).get("face_from") == candidate:
+        return {"face": _entry(bb, cid)["looks"]["face"], "commit": None, "unchanged": True}
     root = _cfg(bb).get("root", "Previs/Looks")
     src = f"Looks/{cid}/candidates/{candidate}"
     data = storage.get(src)
@@ -194,6 +196,9 @@ def choose_face(cid: str, candidate: str, user_name: str = "") -> dict:
 
 def choose_view(cid: str, costume_id: str, view: str, candidate: str, user_name: str = "") -> dict:
     bb = repo.load_beatbook()
+    lk = _entry(bb, cid).get("looks") or {}
+    if (lk.get("views_from") or {}).get(costume_id, {}).get(view) == candidate:
+        return {"view": lk["views"][costume_id][view], "commit": None, "unchanged": True}
     root = _cfg(bb).get("root", "Previs/Looks")
     data = storage.get(f"Looks/{cid}/{costume_id}/candidates/{candidate}")
     dst = f"{root}/{cid}/{costume_id}/{view}.png"

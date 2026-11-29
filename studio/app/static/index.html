@@ -184,7 +184,9 @@ function drawLooks() {
           const locked = v !== 'front' && !chosenViews.front; const on = !locked && !chosenViews[v];
           return `<label class="st"><input type="checkbox" class="lkv" value="${v}" ${locked ? 'disabled' : ''} ${on ? 'checked' : ''}> ${v.replace(/_/g, ' ')}</label>`; }).join('')}
           <label class="st">per view <input id="lkpv" type="number" min="1" max="4" value="2" style="width:44px"></label>
-          <button class="p" onclick="genViews()">Generate views</button></div>` : '') : '<p class="st">Choose a face first.</p>'}
+          <button class="p" onclick="genViews()">Generate views</button></div>
+          ${!chosenViews.front ? '<div class="st" style="margin-top:4px">Choose a front view first (click one below) to unlock the other views; they are built from it so the outfit matches.</div>' : ''}` : '') : '<p class="st">Choose a face first.</p>'}
+      <div id="lksave" class="st" style="margin-top:6px"></div>
       ${Object.keys(L.views).map(v => `<div style="margin-top:10px"><div class="st"><b>${v.replace(/_/g, ' ')}</b> ${chosenViews[v] ? '✓' : ''}</div>
         ${thumbs((vc[v] || []).map(n => [`Looks/${L.id}/${LKcos}/candidates/${n}`, n]), fromViews[v], n => `chooseView('${v}','${esc(n)}')`, true)}</div>`).join('')}
     </div>
@@ -198,13 +200,28 @@ async function genViews() {
   const views = [...document.querySelectorAll('.lkv:checked')].map(x => x.value); if (!views.length) return;
   try { await api(`/api/looks/${encodeURIComponent(LK.id)}/views`, {costume: LKcos, views, per_view: +$('#lkpv').value || 2}); loadLooks(LK.id); } catch (e) { alert(e.message); }
 }
-async function chooseFace(name) {
-  if (!confirm(`Choose ${name} as ${LK.name}'s face?`)) return;
-  try { const r = await api(`/api/looks/${encodeURIComponent(LK.id)}/choose_face`, {file: name}); if (r.commit) alert('Saved to GitHub (commit ' + r.commit + ').'); loadLooks(LK.id); } catch (e) { alert(e.message); }
+// Saving a choice uploads the image and pushes to GitHub (10-20 s). Show it, and ignore clicks meanwhile.
+let LKsaving = false, LKmsg = '';
+async function saveChoice(what, path, body) {
+  if (LKsaving) return;
+  LKsaving = true;
+  document.body.style.cursor = 'progress';
+  const note = $('#lksave'); if (note) note.innerHTML = `<b>Saving ${esc(what)} to GitHub…</b> (uploading the image and committing; about 10–20 seconds)`;
+  try {
+    const r = await api(`/api/looks/${encodeURIComponent(LK.id)}/${path}`, body);
+    LKmsg = `<span class="ok">✓ ${esc(what)} saved${r.commit ? ' (commit ' + esc(r.commit) + ')' : ''}.</span>`;
+  } catch (e) { LKmsg = `<span class="err">${esc(e.message)}</span>`; }
+  LKsaving = false; document.body.style.cursor = '';
+  await loadLooks(LK.id);
+  const n = $('#lksave'); if (n) n.innerHTML = LKmsg;
 }
-async function chooseView(view, name) {
-  if (!confirm(`Choose ${name} as the ${view.replace(/_/g, ' ')} view?`)) return;
-  try { const r = await api(`/api/looks/${encodeURIComponent(LK.id)}/choose_view`, {costume: LKcos, view, file: name}); if (r.commit) alert('Saved to GitHub (commit ' + r.commit + ').'); loadLooks(LK.id); } catch (e) { alert(e.message); }
+function chooseFace(name) {
+  if (LKsaving || !confirm(`Choose ${name} as ${LK.name}'s face?`)) return;
+  saveChoice(`face ${name}`, 'choose_face', {file: name});
+}
+function chooseView(view, name) {
+  if (LKsaving || !confirm(`Choose ${name} as the ${view.replace(/_/g, ' ')} view?`)) return;
+  saveChoice(`${view.replace(/_/g, ' ')} ${name}`, 'choose_view', {costume: LKcos, view, file: name});
 }
 
 // ---------------------------------------------------------------- previs
