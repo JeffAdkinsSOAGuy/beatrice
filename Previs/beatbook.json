@@ -901,7 +901,7 @@
     {
       "id": "ward.beatrice_xmas",
       "category": "wardrobe",
-      "name": "Beatrice: Christmas Eve day dress",
+      "name": "Beatrice: Christmas Eve 1908, charcoal day dress (to Christmas morning; also worn as observer in the flashback and future scenes)",
       "description": "Severe and impeccable, laced tight (Percella notices the stays). Needs a hidden bodice pocket that shows a sliver of purple, and a bag.",
       "build": "Marvelous Designer artist",
       "status": "needed",
@@ -909,14 +909,14 @@
         "wearer": [
           "char.beatrice"
         ],
-        "costume": "A severe, impeccably tailored winter day dress in charcoal wool: straight-front S-bend silhouette, a high boned collar with a jet brooch, long fitted sleeves with no puff, a gored skirt to the floor with a short train, no bustle. A hidden pocket in the left bodice seam with a sliver of purple envelope showing. A small black leather bag on her wrist. Avoid: puffed sleeves, leg-of-mutton sleeves, bustle, 1880s, 1890s.",
-        "era": "1907"
+        "costume": "A severe, perfectly fitted winter day dress in charcoal face-cloth wool. Straight-front S-bend silhouette over a long-line whalebone corset, laced very tight. Fitted bodice with a slight pouched front, closing at the centre back with hooks and eyes. Tall boned collar of ivory silk lace inset at the neck, with a jet brooch at the throat. Long fitted sleeves with no fullness, finished in a narrow point over the hand and lined with a thin ivory lace cuff. Gored skirt, smooth over the hips and flaring to the floor, with a short train and black silk braid at the hem. A hidden pocket in the left bodice seam shows a sliver of the purple envelope. A deep placket pocket in the skirt seam takes the stolen shears (scene 10). Small black leather bag with a short handle on her wrist. Sleek, polished Edwardian chignon with no ornament. Condition: immaculate in scenes 2–7. Make a breakdown double for scenes 8–36, after the dancing, throwing, falls through cracks and a night on the couch: crumpled skirt, dust and pin-glint on the hem, collar slightly askew, a few strands loose from the chignon. Avoid: puffed or leg-of-mutton sleeves, bustle, 1880s/1890s cut, the high Directoire waist of 1909, hobble skirt, visible zips or machine topstitching, bright colour, period-changing clothes in the 1920s/50s/80s scenes (she stays 1908 throughout).",
+        "era": "1908"
       }
     },
     {
       "id": "ward.beatrice_spring",
       "category": "wardrobe",
-      "name": "Beatrice: spring outfit with coat",
+      "name": "Beatrice: Spring 1909, day of the stones, coat and walking dress (window and Fenwick office)",
       "description": "The day of the stoning. A coat with a pocket for the magistrates' order.",
       "build": "Marvelous Designer artist",
       "status": "needed",
@@ -924,8 +924,8 @@
         "wearer": [
           "char.beatrice"
         ],
-        "costume": "The day of the stoning. A coat with a pocket for the magistrates' order.",
-        "era": "1908"
+        "costume": "Three-quarter-length 1909 coat in black wool with a faint grey herringbone. Straight and narrow, with a high-set waist seam, a deep revers collar faced in black satin and large covered buttons. A deep inside breast pocket holds the folded magistrates' order. Under it, a slate-grey walking dress with a high-waisted narrow skirt clearing the ground, and an ivory high collar with the jet brooch. Hidden pocket in the bodice seam. Wide-brimmed black straw hat with a single black ostrich feather, secured with long hatpins. Black kid gloves. Condition after the stoning: glass dust on the shoulders and hat brim. A double is needed for after she kneels beside Tristanna: blood on the right glove and cuff, and a dusty, scuffed skirt at the knees. Still in that state in sc.43. Avoid: S-bend silhouette, trained skirt, puffed sleeves, 1890s cape, Merry Widow-sized hat that would hide her face in the window, modern pocket flaps.",
+        "era": "1909"
       }
     },
     {
@@ -1326,6 +1326,86 @@
       "build": "Marvelous Designer artist, as part of the Christmas Eve dress; needs close-up texture detail",
       "status": "needed",
       "story": true
+    },
+    {
+      "id": "ward.beatrice_cd1908_suit",
+      "category": "wardrobe",
+      "name": "Beatrice: Christmas Day 1908 evening, tailored walking suit (Clerkenwell and Euston)",
+      "description": "Beatrice: Christmas Day 1908 evening, tailored walking suit (Clerkenwell and Euston). Sc.37: 'BEATRICE, smartly suited, at the threshold - a woman who has never in her life climbed these stairs.' The script does not mention the coat, hat, colour, gloves or muff. I proposed them for a December evening in Clerkenwell and at Euston. The hidden pocket carries over for continuity (sc.36 'She puts it back in the pocket').",
+      "build": "",
+      "status": "needed",
+      "scenes": [],
+      "look": {
+        "costume": "A tailor-made walking suit in deep midnight-blue fine wool serge. Hip-length fitted jacket with a narrow shawl collar, flat black silk-braid trim and covered buttons. Matching gored skirt, clearing the ground by an inch for walking. White cambric shirtwaist with a high, plainer standing collar; the jet brooch again at the throat. The hidden pocket moves to the left inside seam of the jacket. Black wool winter coat over the top for the walk to Clerkenwell and the platform. Small black felt toque with a short spotted veil. Black kid gloves and a modest black fur muff or stole. Still tightly corseted. Chignon pinned under the hat. Fresh and pressed: a deliberate contrast to the crumpled night before. Avoid: Gibson-girl puffed sleeves, enormous Merry Widow hat (that's 1908 high fashion, too showy for her), tweed country suit, short ankle-length 'rainy daisy' skirt, modern lapels.",
+        "era": "1908",
+        "wearer": [
+          "char.beatrice"
+        ]
+      }
+    },
+    {
+      "id": "ward.beatrice_spring1909_workroom",
+      "category": "wardrobe",
+      "name": "Beatrice: Spring 1909, workroom dress (labels, the Legacy, the new sign)",
+      "description": "Beatrice: Spring 1909, workroom dress (labels, the Legacy, the new sign). The script is silent on her clothes here. Sc.39 shows her at the cutting table demonstrating a drape and lifting the Legacy down; sc.40 has her outside below the signwriter with Adelaide. I proposed a working variant of her style with an early sign of thaw (softer collar). The pocket continues, because it is still there in sc.44 and sc.48.",
+      "build": "",
+      "status": "needed",
+      "scenes": [],
+      "look": {
+        "costume": "A working dress that is still exact but a little less armoured. Dove-grey wool-and-silk skirt in the new 1909 line: slightly raised waist, narrower and straighter to the floor, no train. Ivory lawn shirtwaist with fine pin-tucks and a lower, softer standing collar, with no boning. Narrow black grosgrain belt with a jet buckle. Hidden pocket in the skirt's left seam. Black silk sleeve protectors and a velvet pincushion on her left wrist for the cutting table. A tape measure is optional. Long-line corset, slightly eased. For sc.40 in the street, add a short fitted grey jacket and no hat, as if she has just stepped out of the shop. Sleek chignon. Avoid: S-bend pouter-pigeon bodice (out by 1909), trained skirt, puffed sleeves, suffrage colours (she doesn't wear them), drop waist, 1910s hobble.",
+        "era": "1909",
+        "wearer": [
+          "char.beatrice"
+        ]
+      }
+    },
+    {
+      "id": "ward.beatrice_summer1909",
+      "category": "wardrobe",
+      "name": "Beatrice: Summer 1909, portfolio rounds, summer walking dress (the shop boarded up)",
+      "description": "Beatrice: Summer 1909, portfolio rounds, summer walking dress (the shop boarded up). Sc.44: 'BEATRICE comes down the street alone' at dusk. Adelaide: 'I have never asked what you keep in that pocket'; 'Beatrice's hand is already at the pocket.' The script says nothing else about her clothes. I proposed a summer-weight version of her style, worn down by a long day of portfolio rounds.",
+      "build": "",
+      "status": "needed",
+      "scenes": [],
+      "look": {
+        "costume": "Summer walking dress in grey-mauve tussore silk. High 1909 waistline marked by a self-fabric sash, a narrow straight skirt just clearing the pavement, and elbow-length fitted sleeves with ivory lace undersleeves to the wrist. Softer ivory lace collar, lower than her winter collars, with no brooch: the jet is gone. Hidden pocket in the left bodice seam, where her hand goes when Adelaide speaks. Wide-brimmed straw hat in natural colour with a grey band. Grey suede gloves. Condition: a long day of rounds on foot, so the hem is dusty, the gloves marked, and the hat slightly off its perfect angle. Avoid: white lingerie-dress frills (too girlish for her), S-bend, trained skirt, cartwheel hat with heavy plumage, boater (too sporting), ankle-length 1910s tunic.",
+        "era": "1909",
+        "wearer": [
+          "char.beatrice"
+        ]
+      }
+    },
+    {
+      "id": "ward.beatrice_society1909",
+      "category": "wardrobe",
+      "name": "Beatrice: 1909, visiting dress for Pearl's parlour and the Royal Society council",
+      "description": "Beatrice: 1909, visiting dress for Pearl's parlour and the Royal Society council. Sc.45: she sits with Pearl at 'undrunk tea'. Sc.46: 'reads the cut of every coat'. Sc.47: 'unties the ribbon and lays it open on the council table'. The script is silent on her clothes. I proposed a formal visiting dress that matches the men's portraits for authority and keeps clear of suffrage colours, since she is not shown wearing them.",
+      "build": "",
+      "status": "needed",
+      "scenes": [],
+      "look": {
+        "costume": "Formal afternoon visiting dress, her armour for the all-male council. Deep claret wool broadcloth in the Directoire-influenced 1909 line. Long, close-fitting redingote-style coat-dress, raised waist, fastened down the front with black silk frogging. Narrow skirt to the floor. High collar of ivory Valenciennes lace. Jet brooch back at the throat. Hidden pocket in the left front seam. Large black velvet hat with a sweeping black ostrich plume, kept on in the council room as was proper. Black kid gloves, taken off to untie the portfolio ribbon. Small black bag. Corseted, but in the straighter 1909 long-line. Immaculate. Avoid: suffrage sash or colours (Pearl's and Elizabeth's, not hers), S-bend pouter front, trained skirt, puffed sleeves, hobble skirt (1910–11), masculine tailored necktie.",
+        "era": "1909",
+        "wearer": [
+          "char.beatrice"
+        ]
+      }
+    },
+    {
+      "id": "ward.beatrice_ce1909_promenade",
+      "category": "wardrobe",
+      "name": "Beatrice: Christmas Eve 1909, evening dress and cloak for the Christmas Promenade",
+      "description": "Beatrice: Christmas Eve 1909, evening dress and cloak for the Christmas Promenade. Sc.48: 'BEATRICE stands at the podium'; 'Beatrice opens her bag and puts the stack inside… her hand goes to the hidden pocket… She closes the clasp. The pocket lies flat'; Durand is left 'standing in the snow'. The script is silent on the dress. I proposed the softer line to fit her story; whether she is still corseted here is Jeff's decision. Sc.49 is linked to her, but search shows only the ghosts' lines there, so I kept the same outfit.",
+      "build": "",
+      "status": "needed",
+      "scenes": [],
+      "look": {
+        "costume": "Evening dress in black silk velvet, cut in the new column line: soft natural shoulders, a raised waist, and a narrow skirt falling straight to a short demi-train. Square neckline edged in ivory lace. Elbow-length sleeves. A thread of gold embroidery at the hem echoes the Legacy's gold tacking thread. Hidden pocket in the left bodice seam, sewn so it lies flat once the envelope is out. Long ivory kid evening gloves. A black satin evening bag with a metal clasp, big enough to take Durand's stack of eleven purple envelopes. Black velvet evening cloak lined in grey satin, for the snow at the edge of the light. Chignon softened a little, with a single jet comb. She stands next to the corset-less gown in a markedly lighter foundation than the corseted front row. Avoid: S-bend bodice, puffed sleeves, bustle or big train, red-white-green colours, sequinned 1920s look, 1912 hobble or lampshade tunic.",
+        "era": "1909",
+        "wearer": [
+          "char.beatrice"
+        ]
+      }
     }
   ],
   "looks": {
