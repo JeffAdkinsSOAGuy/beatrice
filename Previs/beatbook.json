@@ -528,12 +528,14 @@
         "face_from": "face_10_1.png",
         "views": {
           "default": {
-            "front": "Previs/Looks/char.mavious/default/front.png"
+            "front": "Previs/Looks/char.mavious/default/front.png",
+            "three_quarter_left": "Previs/Looks/char.mavious/default/three_quarter_left.png"
           }
         },
         "views_from": {
           "default": {
-            "front": "front_2.png"
+            "front": "front_2.png",
+            "three_quarter_left": "three_quarter_left_2.png"
           }
         }
       }
