@@ -182,21 +182,65 @@ def _write_chosen(repo_path: str, data: bytes) -> None:
         p.write_bytes(data)
 
 
-def _save_choice(cid: str, repo_path: str, data: bytes, record, message: str, user_name: str) -> str | None:
-    """Write the image and record it in the item's `looks`, then (online) commit and push."""
+def _save_choice(cid: str, repo_path: str, data: bytes, record, message: str, user_name: str,
+                 before=None) -> str | None:
+    """Write the image and record it in the item's `looks`, then (online) commit and push.
+    `before(entry, root)` may write other files first (e.g. archive a version) and returns their paths."""
     with repo.lock():
         if repo.online():
             repo.sync_locked()
         bb = repo.load_beatbook()
         e = _entry(bb, cid)
+        extra = before(e, _cfg(bb).get("root", "Previs/Looks")) if before else []
         _write_chosen(repo_path, data)
         record(e.setdefault("looks", {}))
         repo.save_beatbook(bb)
         if repo.online():
             return repo.commit_and_push_locked(
-                [repo_path, "Previs/beatbook.json"],
+                [repo_path, *extra, "Previs/beatbook.json"],
                 f"{message}\n\nChosen in Beatrice Studio" + (f" by {user_name}." if user_name else "."))
     return None
+
+
+# ---------------------------------------------------------------- versions
+# Choosing a different face archives the current face and all its views as a numbered version
+# (Previs/Looks/<id>/versions/vN/), so earlier choices never disappear. The copies are LFS
+# pointers to the same images, so archiving costs nothing in storage. Restore swaps one back.
+
+def _copy_repo_file(src: str, dst: str) -> None:
+    root = repo.require_repo()
+    (root / dst).parent.mkdir(parents=True, exist_ok=True)
+    (root / dst).write_bytes((root / src).read_bytes())
+
+
+def _archive_current(e: dict, root: str, user_name: str) -> list[str]:
+    """Move the current face + views into a new version record. Returns the files written."""
+    lk = e.setdefault("looks", {})
+    if not lk.get("face"):
+        return []
+    cid = e["id"]
+    versions = lk.setdefault("versions", [])
+    n = max([v["n"] for v in versions] or [0]) + 1
+    base = f"{root}/{cid}/versions/v{n}"
+    written = []
+    ver = {"n": n, "face_from": lk.get("face_from"), "views": {}, "views_from": lk.get("views_from") or {},
+           "archived": datetime.now(timezone.utc).isoformat(timespec="seconds"), "by": user_name}
+    if (repo.require_repo() / lk["face"]).exists():
+        _copy_repo_file(lk["face"], f"{base}/face.png")
+        ver["face"] = f"{base}/face.png"
+        written.append(ver["face"])
+    for costume, views in (lk.get("views") or {}).items():
+        for view, path in views.items():
+            if (repo.require_repo() / path).exists():
+                dst = f"{base}/{costume}/{view}.png"
+                _copy_repo_file(path, dst)
+                ver["views"].setdefault(costume, {})[view] = dst
+                written.append(dst)
+    versions.append(ver)
+    # The current views were built from the old face; they now live in the version.
+    lk.pop("views", None)
+    lk.pop("views_from", None)
+    return written
 
 
 def choose_face(cid: str, candidate: str, user_name: str = "") -> dict:
@@ -211,8 +255,44 @@ def choose_face(cid: str, candidate: str, user_name: str = "") -> dict:
     def record(lk):
         lk["face"] = dst
         lk["face_from"] = candidate
-    commit = _save_choice(cid, dst, data, record, f"Looks: {_entry(bb, cid)['name']} face", user_name)
+    commit = _save_choice(cid, dst, data, record, f"Looks: {_entry(bb, cid)['name']} face", user_name,
+                          before=lambda e, r: _archive_current(e, r, user_name))
     return {"face": dst, "commit": commit}
+
+
+def restore_version(cid: str, n: int, user_name: str = "") -> dict:
+    """Make version n current again; the current face and views are archived first."""
+    with repo.lock():
+        if repo.online():
+            repo.sync_locked()
+        bb = repo.load_beatbook()
+        e = _entry(bb, cid)
+        lk = e.setdefault("looks", {})
+        ver = next((v for v in lk.get("versions", []) if v["n"] == n), None)
+        if not ver or not ver.get("face"):
+            raise ValueError(f"No version {n} to restore.")
+        root = _cfg(bb).get("root", "Previs/Looks")
+        written = _archive_current(e, root, user_name)
+        face = f"{root}/{cid}/face.png"
+        _copy_repo_file(ver["face"], face)
+        written.append(face)
+        lk["face"], lk["face_from"] = face, ver.get("face_from")
+        lk["views"], lk["views_from"] = {}, {}
+        for costume, views in ver.get("views", {}).items():
+            for view, path in views.items():
+                dst = f"{root}/{cid}/{costume}/{view}.png"
+                _copy_repo_file(path, dst)
+                written.append(dst)
+                lk["views"].setdefault(costume, {})[view] = dst
+                if (ver.get("views_from") or {}).get(costume, {}).get(view):
+                    lk["views_from"].setdefault(costume, {})[view] = ver["views_from"][costume][view]
+        repo.save_beatbook(bb)
+        if repo.online():
+            return {"commit": repo.commit_and_push_locked(
+                [*written, "Previs/beatbook.json"],
+                f"Looks: {e['name']} restore version {n}\n\nRestored in Beatrice Studio"
+                + (f" by {user_name}." if user_name else "."))}
+    return {"commit": None}
 
 
 def choose_view(cid: str, costume_id: str, view: str, candidate: str, user_name: str = "") -> dict:

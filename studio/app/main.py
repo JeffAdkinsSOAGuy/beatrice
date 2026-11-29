@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.5.0 (concept images for any item)"
+VERSION = "0.5.1 (looks: versions kept)"
 
 
 def _repo_or_503():
@@ -309,3 +309,9 @@ def concepts_generate(cid: str, body: dict = Body(default={}), user: User = Depe
 def concepts_choose(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
     _repo_or_503()
     return _looks_call(looks.choose_concept, cid, body["file"], user.name)
+
+
+@app.post("/api/looks/{cid}/restore")
+def looks_restore(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    return _looks_call(looks.restore_version, cid, int(body["version"]), user.name)

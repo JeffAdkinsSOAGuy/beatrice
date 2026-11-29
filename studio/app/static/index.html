@@ -276,8 +276,31 @@ function drawLooks() {
       ${Object.keys(L.views).map(v => `<div style="margin-top:10px"><div class="st"><b>${v.replace(/_/g, ' ')}</b> ${chosenViews[v] ? '✓' : ''}</div>
         ${thumbs((vc[v] || []).map(n => [`Looks/${L.id}/${LKcos}/candidates/${n}`, n]), fromViews[v], n => chooseView(v, n), true)}</div>`).join('')}
     </div>
+    ${versionsCard(L)}
     ${L.jobs.length ? `<div class="card" style="margin-top:12px"><b>Jobs</b>${L.jobs.map(j => `<div class="st" style="margin-top:6px"><b>${esc(j.title)}</b><br>${j.items.map(i =>
       `<span class="${i.status === 'done' ? 'ok' : (i.status === 'error' || i.status === 'blocked') ? 'err' : ''}">${esc(i.label)}: ${esc(i.status)}${i.msg ? ' — ' + esc(i.msg) : ''}</span>`).join('<br>')}</div>`).join('')}</div>` : ''}`;
+}
+// Earlier versions: each previous face with the views made for it. Click to look; Restore to swap back.
+function versionsCard(L) {
+  const vs = ((L.looks || {}).versions || []).slice().reverse();
+  if (!vs.length) return '';
+  return `<div class="card" style="margin-top:12px"><b>Earlier versions</b> <span class="st">Kept whenever a different face is chosen. Restoring one archives the current set first.</span>
+    ${vs.map(v => {
+      const items = [];
+      if (v.face) items.push([v.face, 'face' + (v.face_from ? ' (' + v.face_from + ')' : '')]);
+      for (const [c, views] of Object.entries(v.views || {})) for (const [vw, p] of Object.entries(views)) items.push([p, `${c} · ${vw.replace(/_/g, ' ')}`]);
+      const gid = 'gv' + v.n;
+      GALLERIES[gid] = {items: items.map(([p, name]) => ({p, name})), chosen: null, choose: () => {}};
+      return `<div style="display:flex;gap:12px;align-items:center;margin-top:10px;flex-wrap:wrap">
+        ${items.slice(0, 6).map(([p, name], i) => `<img src="${imgUrl(p)}" title="${esc(name)}" onclick="openBox('${gid}',${i})" style="height:90px;border-radius:6px;border:1px solid var(--line);cursor:zoom-in">`).join('')}
+        <div class="st">Version ${v.n} · ${esc(v.face_from || '')} · ${items.length - 1} view(s)<br>archived ${esc((v.archived || '').slice(0, 10))}${v.by ? ' by ' + esc(v.by) : ''}</div>
+        ${can('edit') ? `<button onclick="restoreVersion(${v.n})">Restore</button>` : ''}
+      </div>`;
+    }).join('')}</div>`;
+}
+async function restoreVersion(n) {
+  if (LKsaving) return;
+  saveChoice(`version ${n} (restoring)`, 'restore', {version: n});
 }
 async function genFaces() {
   try { await api(`/api/looks/${encodeURIComponent(LK.id)}/faces`, {}); loadLooks(LK.id); } catch (e) { alert(e.message); }
