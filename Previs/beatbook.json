@@ -497,7 +497,17 @@
       },
       "looks": {
         "face": "Previs/Looks/char.felicity/face.png",
-        "face_from": "face_08_1.png"
+        "face_from": "face_08_1.png",
+        "views": {
+          "ward.ghosts_1907": {
+            "front": "Previs/Looks/char.felicity/ward.ghosts_1907/front.png"
+          }
+        },
+        "views_from": {
+          "ward.ghosts_1907": {
+            "front": "front_1.png"
+          }
+        }
       }
     },
     {
