@@ -355,6 +355,9 @@
             "three_quarter_right": "Previs/Looks/char.beatrice/ward.beatrice_xmas/three_quarter_right.png",
             "front": "Previs/Looks/char.beatrice/ward.beatrice_xmas/front.png",
             "three_quarter_left": "Previs/Looks/char.beatrice/ward.beatrice_xmas/three_quarter_left.png"
+          },
+          "ward.beatrice_spring": {
+            "front": "Previs/Looks/char.beatrice/ward.beatrice_spring/front.png"
           }
         },
         "views_from": {
@@ -364,6 +367,9 @@
             "three_quarter_right": "three_quarter_right_2.png",
             "front": "front_1.png",
             "three_quarter_left": "three_quarter_left_1.png"
+          },
+          "ward.beatrice_spring": {
+            "front": "front_2.png"
           }
         }
       }
