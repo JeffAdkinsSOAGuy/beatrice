@@ -141,6 +141,20 @@ pkgs = pathlib.Path(tempfile.mkdtemp()) / 'site-packages'
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', str(root / 'requirements.txt'),
                 '--target', str(pkgs), '--platform', 'manylinux2014_x86_64', '--platform', 'manylinux_2_17_x86_64',
                 '--implementation', 'cp', '--python-version', '3.12', '--only-binary=:all:', '--upgrade'], check=True)
+# Pre-flight: every third-party module the app imports must be in the bundle, or the app
+# won't start on Azure (and the site goes down until the next deploy).
+import ast
+need = set()
+for f in (root / 'app').rglob('*.py'):
+    for node in ast.walk(ast.parse(f.read_text(encoding='utf-8'))):
+        if isinstance(node, ast.Import):
+            need |= {a.name.split('.')[0] for a in node.names}
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            need.add(node.module.split('.')[0])
+missing = sorted(m for m in need - set(sys.stdlib_module_names) - {'app', 'fountain_compare'}
+                 if not ((pkgs / m).is_dir() or (pkgs / (m + '.py')).exists()))
+if missing:
+    sys.exit('Not in the bundle (add to studio/requirements.txt): ' + ', '.join(missing))
 with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
     z.write(root / 'requirements.txt', 'requirements.txt')
     for f in (root / 'app').rglob('*'):
