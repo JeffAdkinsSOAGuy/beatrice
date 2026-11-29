@@ -168,5 +168,17 @@ print(n, 'files')
 "@
 & python -c $py "$Root\studio" $zip
 if ($LASTEXITCODE -ne 0) { throw 'Could not build the app zip.' }
-Invoke-Az @('webapp', 'deploy', '-n', $Name, '-g', $ResourceGroup, '--src-path', $zip, '--type', 'zip', '-o', 'none') | Out-Null
+# Don't let az wait for start-up: its 10-minute limit can expire on a slow first start even
+# though the site comes up. Upload, then watch the app's own health endpoint for the new version.
+Invoke-Az @('webapp', 'deploy', '-n', $Name, '-g', $ResourceGroup, '--src-path', $zip, '--type', 'zip',
+  '--track-status', 'false', '-o', 'none') | Out-Null
+$want = (Select-String -Path "$Root\studio\app\main.py" -Pattern '^VERSION = "([^"]+)"').Matches[0].Groups[1].Value
+$url = "https://$Name.azurewebsites.net/api/health"
+Write-Host "Uploaded. Waiting for version $want at $url"
+for ($i = 0; $i -lt 90; $i++) {
+  try { $h = Invoke-RestMethod -Uri $url -TimeoutSec 15 } catch { $h = $null }
+  if ($h -and $h.version -eq $want) { Write-Host "Live: $want"; break }
+  Start-Sleep -Seconds 10
+}
+if (-not ($h -and $h.version -eq $want)) { throw "Version $want didn't come up within 15 minutes; check the app's logs." }
 Write-Host "Done."
