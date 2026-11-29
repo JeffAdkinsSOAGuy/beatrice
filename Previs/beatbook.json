@@ -530,14 +530,16 @@
           "default": {
             "front": "Previs/Looks/char.mavious/default/front.png",
             "three_quarter_left": "Previs/Looks/char.mavious/default/three_quarter_left.png",
-            "profile_left": "Previs/Looks/char.mavious/default/profile_left.png"
+            "profile_left": "Previs/Looks/char.mavious/default/profile_left.png",
+            "back": "Previs/Looks/char.mavious/default/back.png"
           }
         },
         "views_from": {
           "default": {
             "front": "front_2.png",
             "three_quarter_left": "three_quarter_left_2.png",
-            "profile_left": "profile_left_1.png"
+            "profile_left": "profile_left_1.png",
+            "back": "back_1.png"
           }
         }
       }
