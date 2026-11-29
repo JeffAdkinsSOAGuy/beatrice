@@ -399,12 +399,14 @@
         "face_from": "face_03_1.png",
         "views": {
           "ward.durand_xmas": {
-            "front": "Previs/Looks/char.durand/ward.durand_xmas/front.png"
+            "front": "Previs/Looks/char.durand/ward.durand_xmas/front.png",
+            "three_quarter_left": "Previs/Looks/char.durand/ward.durand_xmas/three_quarter_left.png"
           }
         },
         "views_from": {
           "ward.durand_xmas": {
-            "front": "front_2.png"
+            "front": "front_2.png",
+            "three_quarter_left": "three_quarter_left_1.png"
           }
         }
       }
