@@ -141,7 +141,70 @@ async function itemPage(id) {
       </div>
       <h3>Scenes (${it.scene_details.length})</h3>
       ${it.scene_details.length ? `<table>${it.scene_details.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'"><td>${s.number}</td><td>${esc(s.heading)}</td></tr>`).join('')}</table>` : '<p class="st">Not linked to any scene yet.</p>'}
-    </div><div>${askPanel({item: it.id}, 'e.g. "Describe this from the script" or "Link this to every scene it appears in"')}</div></div>`;
+    </div><div>${askPanel({item: it.id}, 'e.g. "Describe this from the script" or "Link this to every scene it appears in"')}</div></div>
+    ${['character', 'extra'].includes(it.category) ? `<h3>Looks</h3><div id="looks"><p class="st">Loading…</p></div>` : ''}`;
+  if (['character', 'extra'].includes(it.category)) loadLooks(it.id);
+}
+
+// ---------------------------------------------------------------- looks (the face application)
+let LK = null, LKcos = null, LKtimer = null;
+const imgUrl = p => '/api/image?p=' + encodeURIComponent(p);
+async function loadLooks(cid) {
+  clearTimeout(LKtimer);
+  try { LK = await api('/api/looks/' + encodeURIComponent(cid)); } catch (e) { $('#looks').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (!$('#looks')) return;
+  drawLooks();
+  if (LK.jobs.some(j => j.items.some(i => i.status === 'queued' || i.status === 'running'))) LKtimer = setTimeout(() => loadLooks(cid), 4000);
+}
+function thumbs(paths, chosenName, onclick, tall) {
+  if (!paths.length) return '<span class="st">None yet.</span>';
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(${tall ? 120 : 140}px,1fr));gap:8px">${paths.slice().reverse().map(([p, name]) => `
+    <div style="cursor:${can('edit') ? 'pointer' : 'default'};border:2px solid ${name === chosenName ? 'var(--accent)' : 'var(--line)'};border-radius:8px;padding:3px;background:repeating-conic-gradient(#ddd 0 25%,#fff 0 50%) 0 0/14px 14px"
+      ${can('edit') ? `onclick="${onclick(name)}"` : ''} title="${esc(name)}"><img loading="lazy" src="${imgUrl(p)}" style="width:100%;display:block;border-radius:5px"><div class="st" style="background:var(--card);text-align:center">${esc(name)}${name === chosenName ? ' ✓' : ''}</div></div>`).join('')}</div>`;
+}
+function drawLooks() {
+  const L = LK, look = L.look || {}, lk = L.looks || {}, nf = Math.max(1, (look.faces || []).length);
+  LKcos = LKcos && L.costumes.some(c => c.id === LKcos) ? LKcos : L.costumes[0].id;
+  const cos = L.costumes.find(c => c.id === LKcos), chosenViews = (lk.views || {})[LKcos] || {}, fromViews = (lk.views_from || {})[LKcos] || {};
+  const vc = L.view_candidates[LKcos] || {};
+  $('#looks').innerHTML = `
+    <div class="card">
+      <b>1 · Face</b> <span class="st">From look.prompt with each look.faces line (edit them with Ask above).</span>
+      <div style="display:flex;gap:14px;align-items:flex-start;margin:8px 0;flex-wrap:wrap">
+        ${lk.face ? `<div><img src="${imgUrl(lk.face)}" style="width:150px;border-radius:8px;border:1px solid var(--line)"><div class="st">Chosen: ${esc(lk.face_from || '')}</div></div>` : '<span class="st">No face chosen yet.</span>'}
+        ${can('edit') ? `<button class="p" onclick="genFaces()" ${look.prompt ? '' : 'disabled'}>Generate ${nf} face candidate${nf > 1 ? 's' : ''}</button>` : ''}
+      </div>
+      ${thumbs(L.face_candidates.map(n => [`Looks/${L.id}/candidates/${n}`, n]), lk.face_from, n => `chooseFace('${esc(n)}')`)}
+    </div>
+    <div class="card" style="margin-top:12px">
+      <b>2 · Full-body views</b> <span class="st">Front first; the other views are built from the face and the chosen front so the outfit matches.</span>
+      <div style="margin:8px 0">Costume: <select onchange="LKcos=this.value;drawLooks()">${L.costumes.map(c => `<option value="${esc(c.id)}" ${c.id === LKcos ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}</select>
+        <div class="st">${esc(cos.era)} ${esc(cos.costume)}</div></div>
+      ${lk.face ? (can('edit') ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${Object.keys(L.views).map(v => {
+          const locked = v !== 'front' && !chosenViews.front; const on = !locked && !chosenViews[v];
+          return `<label class="st"><input type="checkbox" class="lkv" value="${v}" ${locked ? 'disabled' : ''} ${on ? 'checked' : ''}> ${v.replace(/_/g, ' ')}</label>`; }).join('')}
+          <label class="st">per view <input id="lkpv" type="number" min="1" max="4" value="2" style="width:44px"></label>
+          <button class="p" onclick="genViews()">Generate views</button></div>` : '') : '<p class="st">Choose a face first.</p>'}
+      ${Object.keys(L.views).map(v => `<div style="margin-top:10px"><div class="st"><b>${v.replace(/_/g, ' ')}</b> ${chosenViews[v] ? '✓' : ''}</div>
+        ${thumbs((vc[v] || []).map(n => [`Looks/${L.id}/${LKcos}/candidates/${n}`, n]), fromViews[v], n => `chooseView('${v}','${esc(n)}')`, true)}</div>`).join('')}
+    </div>
+    ${L.jobs.length ? `<div class="card" style="margin-top:12px"><b>Jobs</b>${L.jobs.map(j => `<div class="st" style="margin-top:6px"><b>${esc(j.title)}</b><br>${j.items.map(i =>
+      `<span class="${i.status === 'done' ? 'ok' : (i.status === 'error' || i.status === 'blocked') ? 'err' : ''}">${esc(i.label)}: ${esc(i.status)}${i.msg ? ' — ' + esc(i.msg) : ''}</span>`).join('<br>')}</div>`).join('')}</div>` : ''}`;
+}
+async function genFaces() {
+  try { await api(`/api/looks/${encodeURIComponent(LK.id)}/faces`, {}); loadLooks(LK.id); } catch (e) { alert(e.message); }
+}
+async function genViews() {
+  const views = [...document.querySelectorAll('.lkv:checked')].map(x => x.value); if (!views.length) return;
+  try { await api(`/api/looks/${encodeURIComponent(LK.id)}/views`, {costume: LKcos, views, per_view: +$('#lkpv').value || 2}); loadLooks(LK.id); } catch (e) { alert(e.message); }
+}
+async function chooseFace(name) {
+  if (!confirm(`Choose ${name} as ${LK.name}'s face?`)) return;
+  try { const r = await api(`/api/looks/${encodeURIComponent(LK.id)}/choose_face`, {file: name}); if (r.commit) alert('Saved to GitHub (commit ' + r.commit + ').'); loadLooks(LK.id); } catch (e) { alert(e.message); }
+}
+async function chooseView(view, name) {
+  if (!confirm(`Choose ${name} as the ${view.replace(/_/g, ' ')} view?`)) return;
+  try { const r = await api(`/api/looks/${encodeURIComponent(LK.id)}/choose_view`, {costume: LKcos, view, file: name}); if (r.commit) alert('Saved to GitHub (commit ' + r.commit + ').'); loadLooks(LK.id); } catch (e) { alert(e.message); }
 }
 
 // ---------------------------------------------------------------- previs

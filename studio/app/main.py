@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.3.0 (previs viewer)"
+VERSION = "0.4.0 (looks)"
 
 
 def _repo_or_503():
@@ -186,7 +186,7 @@ def commit(body: dict = Body(default={}), user: User = Depends(require("commit")
     if repo.online():
         return {"log": "Online, accepted changes are saved to GitHub as soon as you apply them."}
     repo.require_repo()
-    paths = ["Previs/beatbook.json", "Script/scenes.json"]
+    paths = ["Previs/beatbook.json", "Script/scenes.json", "Previs/Looks"]
     msg = (body.get("message") or "Studio: catalog changes").strip()
     msg += f"\n\nAccepted in Beatrice Studio by {user.name}."
     log = []
@@ -218,3 +218,73 @@ def previs_data(user: User = Depends(require("read"))):
     _repo_or_503()
     return FileResponse(repo.beatbook_path(), media_type="application/json",
                         headers={"Cache-Control": "no-store"})
+
+
+# ---------------------------------------------------------------- looks (the face application)
+
+from fastapi.responses import Response  # noqa: E402
+from . import looks, storage  # noqa: E402
+
+
+def _looks_call(fn, *a):
+    try:
+        return fn(*a)
+    except KeyError as e:
+        raise HTTPException(404, f"Not found: {e}")
+    except (ValueError, FileNotFoundError) as e:
+        raise HTTPException(400, str(e))
+    except RuntimeError as e:
+        raise HTTPException(502, str(e))
+
+
+@app.get("/api/looks/{cid}")
+def looks_state(cid: str, user: User = Depends(require("read"))):
+    _repo_or_503()
+    return _looks_call(looks.state, cid)
+
+
+@app.post("/api/looks/{cid}/faces")
+def looks_faces(cid: str, user: User = Depends(require("edit"))):
+    _repo_or_503()
+    return {"job": _looks_call(looks.start_faces, cid)}
+
+
+@app.post("/api/looks/{cid}/views")
+def looks_views(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    per = max(1, min(4, int(body.get("per_view", 2))))
+    return {"job": _looks_call(looks.start_views, cid, body["costume"], list(body.get("views", [])), per)}
+
+
+@app.post("/api/looks/{cid}/choose_face")
+def looks_choose_face(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    return _looks_call(looks.choose_face, cid, body["file"], user.name)
+
+
+@app.post("/api/looks/{cid}/choose_view")
+def looks_choose_view(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
+    _repo_or_503()
+    return _looks_call(looks.choose_view, cid, body["costume"], body["view"], body["file"], user.name)
+
+
+@app.get("/api/image")
+def image(p: str, user: User = Depends(require("read"))):
+    """A candidate (Looks/...) from the proposed store, or a chosen image (Previs/Looks/...) from the repo."""
+    _repo_or_503()
+    try:
+        if p.startswith("Previs/Looks/"):
+            data = looks.chosen_bytes(p)
+        elif p.startswith("Looks/"):
+            data = storage.get(p)
+        else:
+            raise HTTPException(400, "Not an image path.")
+    except (FileNotFoundError, KeyError):
+        raise HTTPException(404, "No such image.")
+    except HTTPException:
+        raise
+    except Exception as e:
+        if "BlobNotFound" in type(e).__name__ or "ResourceNotFound" in type(e).__name__:
+            raise HTTPException(404, "No such image.")
+        raise HTTPException(502, f"Couldn't load the image: {e}")
+    return Response(data, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
