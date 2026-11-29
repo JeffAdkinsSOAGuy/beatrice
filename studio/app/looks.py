@@ -108,12 +108,37 @@ def _blocked(e: Exception) -> bool:
     return any(k in s for k in ("content_policy", "content_filter", "safety", "moderation"))
 
 
+def _wait_for_image_slot() -> None:
+    """Keep to the deployment's requests-per-minute limit across every app worker.
+
+    The image deployment allows only a few requests a minute (IMAGE_RPM, default 2). Each start
+    is recorded in a shared file; a request waits until fewer than IMAGE_RPM started in the last
+    60 seconds, so batches queue instead of hitting 429s."""
+    import os
+    rpm = max(1, int(os.environ.get("IMAGE_RPM", "2")))
+    path = repo.state_dir() / "image_starts.json"
+    while True:
+        with repo.lock("imagerate", timeout=60):
+            now = time.time()
+            try:
+                starts = [t for t in json.loads(path.read_text()) if now - t < 60]
+            except (OSError, ValueError):
+                starts = []
+            if len(starts) < rpm:
+                starts.append(now)
+                path.write_text(json.dumps(starts))
+                return
+            wait = 60 - (now - min(starts)) + 0.5
+        time.sleep(min(max(wait, 1.0), 60.0))
+
+
 def generate(prompt: str, size: str, refs: list[bytes] | None = None, transparent: bool = False) -> bytes:
-    """Generate one image, waiting and retrying while Azure says 'too many requests' (429),
-    rather than failing the job. Up to about 10 minutes of waiting in all."""
+    """Generate one image. Waits for a free slot under the deployment's rate limit, and if Azure
+    still says 'too many requests' (429), waits and retries rather than failing the job."""
     import openai
     delay = 20.0
     for attempt in range(8):
+        _wait_for_image_slot()
         try:
             return _generate_once(prompt, size, refs, transparent)
         except openai.RateLimitError as e:
