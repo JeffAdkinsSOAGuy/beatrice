@@ -807,7 +807,10 @@
         "figure": "Tall and willowy, a languid, confident stance, used to being looked at. Hair in a luxurious Edwardian pompadour with a jewelled aigrette.",
         "default_costume": "A silk gown with a fashionably daring neckline and a long train, a diamond collar necklace, long white gloves. Edwardian London society."
       },
-      "looks": {}
+      "looks": {
+        "face": "Previs/Looks/char.lady_cranmoor/face.png",
+        "face_from": "face_04_1.png"
+      }
     },
     {
       "id": "char.earl_cranmoor",
