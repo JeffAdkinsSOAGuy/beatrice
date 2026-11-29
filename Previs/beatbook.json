@@ -827,7 +827,17 @@
       },
       "looks": {
         "face": "Previs/Looks/char.lady_cranmoor/face.png",
-        "face_from": "face_04_1.png"
+        "face_from": "face_04_1.png",
+        "views": {
+          "ward.lady_cranmoor_ce1908": {
+            "front": "Previs/Looks/char.lady_cranmoor/ward.lady_cranmoor_ce1908/front.png"
+          }
+        },
+        "views_from": {
+          "ward.lady_cranmoor_ce1908": {
+            "front": "front_1.png"
+          }
+        }
       }
     },
     {
