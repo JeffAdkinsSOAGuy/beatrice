@@ -1424,6 +1424,78 @@
           "char.beatrice"
         ]
       }
+    },
+    {
+      "id": "ward.lady_cranmoor_ce1908",
+      "category": "wardrobe",
+      "name": "Lady Cranmoor: Christmas Eve 1908, winter visiting dress for her final fitting at Beatrice",
+      "description": "Lady Cranmoor: Christmas Eve 1908, winter visiting dress for her final fitting at Beatrice. Sc 7 describes her as 'mid-30s, showing more flesh than proper, sweeping in with attendants'; Beatrice calls her 'the Countess'. Sc 6: 'Lady Cranmoor shall be here shortly for her final fitting.' She goes behind the modesty divider, and Beatrice mentions Devonshire House. The script doesn't describe her clothes, so the colour, fabric and furs are my proposal. Neither the fitting nor the gown for Devonshire House is shown on screen.",
+      "build": "",
+      "status": "needed",
+      "scenes": [
+        "sc.beatrice_store_studio_2"
+      ],
+      "look": {
+        "costume": "A winter afternoon dress worn for a morning call, 1908, deliberately too daring for the hour. It is a straight-fronted S-bend corset silhouette with a pouched bodice and a smooth, flaring trained skirt that sweeps the floor. Deep claret silk velvet with an open square neckline edged in ivory Venetian lace, cut lower than proper for daytime (no high boned lace collar). A ruched chiffon pouch at the front, a narrow jewelled belt and a soft pagoda sleeve ending at the elbow over ivory lace undersleeves. Over it is a long sable-trimmed velvet coat in the same claret, thrown open as she sweeps in, and a large sable muff. A huge wide-brimmed hat tilted forward on her pompadour, trimmed with an ostrich plume and a jewelled aigrette, fixed with long hatpins. Pearl drop earrings, a diamond brooch at the neckline and short white kid gloves. Immaculate and new. Avoid: a bare evening décolletage in daylight, an 1890s leg-of-mutton sleeve, a bustle, the high-waisted Directoire line of 1910 and after, a modern zip, a small 1920s cloche.",
+        "era": "1908",
+        "wearer": [
+          "char.lady_cranmoor"
+        ]
+      }
+    },
+    {
+      "id": "ward.lady_cranmoor_spring1909",
+      "category": "wardrobe",
+      "name": "Lady Cranmoor: Spring 1909, Paris (Paquin) tailor-made when she leaves Beatrice",
+      "description": "Lady Cranmoor: Spring 1909, Paris (Paquin) tailor-made when she leaves Beatrice. Sc 39, part C (SHOWROOM): 'LADY CRANMOOR turns a gown's collar and reads the label. She hands it back to CARRIE, collects her attendants, and goes.' Sc 40, same day: 'Lady Cranmoor has gone to Paquin.' The script doesn't describe her clothes, so the Paquin tailor-made is my proposal, based on that line.",
+      "build": "",
+      "status": "needed",
+      "scenes": [
+        "sc.beatrice_store_workroom"
+      ],
+      "look": {
+        "costume": "A Paris spring tailor-made, 1909, of the kind Paquin made, showing she has moved on. Dove-grey fine cloth cut in the newer, straighter, slightly raised-waist line, with a long fitted hip-length jacket. It is trimmed with black silk soutache braid and fastened with covered buttons. The skirt is narrow and gored, just clearing the floor at the front with a short sweep behind. The blouse is ivory lingerie lawn with a fine lace jabot. The hat is a very large flat-crowned picture hat on her pompadour, trimmed with grey ostrich and a jewelled aigrette. She carries a long-handled parasol and a silk reticule and wears grey suede gloves and a long chain with a lorgnette. The overall effect is fresh, rich and pointedly not Beatrice's line. Avoid: the pronounced S-bend pouch of 1903-06, a puffed sleeve, a hobble skirt (too early, 1910-11), a 1920s cloche, a modern zip.",
+        "era": "1909",
+        "wearer": [
+          "char.lady_cranmoor"
+        ]
+      }
+    },
+    {
+      "id": "ward.lady_cranmoor_society1909",
+      "category": "wardrobe",
+      "name": "Lady Cranmoor: 1909, afternoon visiting dress at the Royal Society council room",
+      "description": "Lady Cranmoor: 1909, afternoon visiting dress at the Royal Society council room. Sc 47: 'LADY CRANMOOR pushes the door open wide. MRS. DELTA and other wives walk into the room'; later 'A gloved hand stops her - Lady Cranmoor.' The scene runs on from the afternoon scene 46. Only the gloves are in the script; the rest is my proposal. Sashes come out of bags 'all along the row', but the script doesn't say she wears one.",
+      "build": "",
+      "status": "needed",
+      "scenes": [
+        "sc.royal_society_council_room"
+      ],
+      "look": {
+        "costume": "A formal afternoon visiting dress, 1909. Long-line silhouette over a straight-front corset, with a slightly raised waist and a narrow trained skirt. Midnight-blue silk faille, with the bodice overlaid in black chantilly lace and a modest boned net collar for an afternoon call. Three-quarter sleeves with lace frills, worn with long white kid gloves (a gloved hand stops Mary). Over it is a short sable stole or a long velvet coat open at the front. The hat is a very large wide-brimmed hat with a sweeping black ostrich plume and the jewelled aigrette. She wears a pearl sautoir and carries a beaded bag. She is commanding enough to push the doors open wide. Avoid: a suffragist sash unless Jeff wants one, an evening décolletage in the afternoon, an 1890s sleeve, a bustle, a modern zip, a 1920s drop waist.",
+        "era": "1909",
+        "wearer": [
+          "char.lady_cranmoor"
+        ]
+      }
+    },
+    {
+      "id": "ward.lady_cranmoor_ce1909",
+      "category": "wardrobe",
+      "name": "Lady Cranmoor: Christmas Eve 1909, evening gown at the Christmas Promenade",
+      "description": "Lady Cranmoor: Christmas Eve 1909, evening gown at the Christmas Promenade. Sc 48: 'DURAND, the DELTAS and the CRANMOORS find their seats'; 'forty corseted women watch'; 'LADY CRANMOOR, MILLICENT FAWCETT and half a dozen prominent suffragists stand round the corset-less gown'. Her line: 'No corset at all - and I should still look like a woman in it.' It is an evening event, with everyone in London who matters. The script doesn't describe her gown; the details, and the diamond collar from her default costume, are my proposal.",
+      "build": "",
+      "status": "needed",
+      "scenes": [
+        "sc.conservatory_garden"
+      ],
+      "look": {
+        "costume": "A grand evening gown, 1909, of the newer straighter Directoire-influenced line but still worn over a long corset. It is silver-grey satin with a slightly raised waist and a long straight trained skirt. The tunic overlay is black silk tulle, embroidered in jet and silver bugle beads. The neckline is a daringly low, wide décolletage with tiny beaded sleeves on the shoulders. She wears a diamond collar necklace, diamond drop earrings and long white kid evening gloves above the elbow. Her hair is in a full Edwardian pompadour with a diamond and egret-plume aigrette. A sable-trimmed velvet evening cloak goes over her chair on a December night, and she carries an ostrich-feather fan. Expensive and corseted beside the corset-less gown, which is the joke behind her line. Avoid: a corset-less or 1920s drop-waist cut, a short skirt, a bustle, an 1890s puffed sleeve, a suffragist sash unless directed, modern rhinestone costume jewellery.",
+        "era": "1909",
+        "wearer": [
+          "char.lady_cranmoor"
+        ]
+      }
     }
   ],
   "looks": {
