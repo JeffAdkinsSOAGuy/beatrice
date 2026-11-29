@@ -28,10 +28,18 @@ Plan one character's costumes: one OUTFIT per change of clothes. Rules:
   may say a character is "still in" yesterday's clothes; follow it.
 - A character who appears in scenes from another story day as an observer (e.g. Beatrice taken
   back by a ghost) keeps the outfit of the day she is living, not the period she visits.
+- Outfits can change within a story day and within a scene. The ghosts (Patsy, Percella,
+  Felicity) always wear the clothes of the era they are in: a scene with an era tag (1843, 1920s,
+  1950s, 1980s...) means that era's clothes, so a jump between eras is a new outfit even mid-day
+  or mid-scene. Any character may change mid-scene when the script says so (a quick change, a
+  dress flying off and being replaced, taking off a coat). Make each such look its own outfit.
 - Cover every scene the character is in (search the script for their name to find scenes where
-  they appear without speaking). Every scene in exactly one outfit.
+  they appear without speaking). Every scene is in at least one outfit; a scene may be in several.
+  When an outfit covers only part of a scene, say which part in `moment` (e.g. "sc 27: the red
+  dress she is dancing in, until her first snap"); otherwise leave `moment` empty.
 - Reuse an existing wardrobe item when it is the same outfit (keep its id; you may improve its
-  name and description). New ids: ward.<character>_<storyday>[_<what>], lowercase, underscores.
+  name and description) - but never one that other characters also wear (e.g. ward.ghosts_1907):
+  give this character their own new item instead. Scenes are registry ids (sc....), not numbers. New ids: ward.<character>_<storyday>[_<what>], lowercase, underscores.
 - Names say whose and when, e.g. "Beatrice: Christmas Eve 1908, day dress (to Christmas morning)".
 - costume: a visual description for image generation and the costume designer: colour, fabric,
   cut, silhouette, trim, fastenings, accessories, hair if the script says, condition (darned,
@@ -60,9 +68,10 @@ PLAN_SCHEMA = {
                     "scenes": {"type": "array", "items": {"type": "string"}},
                     "costume": {"type": "string"},
                     "era": {"type": "string"},
+                    "moment": {"type": "string"},
                     "evidence": {"type": "string"},
                 },
-                "required": ["id", "existing", "name", "story_day", "scenes", "costume", "era", "evidence"],
+                "required": ["id", "existing", "name", "story_day", "scenes", "costume", "era", "moment", "evidence"],
                 "additionalProperties": False,
             },
         },
@@ -127,8 +136,23 @@ def draft(cid: str, user_email: str) -> dict:
         effort="high", max_tokens=32000, max_rounds=16)
 
     existing = {x["id"]: x for x in bb["catalog"]}
+    reg = scenes.load()
+    by_number = {str(s["number"]): s["id"] for s in reg["scenes"]}
+    ids = {s["id"] for s in reg["scenes"]}
+    short = cid.split(".", 1)[-1]
     changes = []
     for o in data["outfits"]:
+        # Scenes sometimes come back as numbers ("27", "sc 27"); use registry ids.
+        o["scenes"] = list(dict.fromkeys(
+            s if s in ids else by_number.get(re.sub(r"\D", "", s), s) for s in o["scenes"]))
+        # Never take over an outfit other characters wear: give this character their own.
+        cur = existing.get(o["id"])
+        if cur and set((cur.get("look") or {}).get("wearer") or []) - {cid}:
+            o["note_shared"] = o["id"]
+            o["id"] = f"ward.{short}_{o['story_day'].split('.', 1)[-1]}"
+            o["existing"] = False
+            while o["id"] in existing:
+                o["id"] += "_2"
         oid, look = o["id"], {}
         if oid in existing and existing[oid].get("category") == "wardrobe":
             cur = existing[oid]
@@ -142,6 +166,9 @@ def draft(cid: str, user_email: str) -> dict:
             changes.append(_ch("set_field", oid, field="look.costume", value=o["costume"], reason=o["evidence"][:300]))
         if o["era"] != look.get("era"):
             changes.append(_ch("set_field", oid, field="look.era", value=o["era"], reason="Period of the clothes."))
+        if (o.get("moment") or "") != (look.get("moment") or ""):
+            changes.append(_ch("set_field", oid, field="look.moment", value=o["moment"],
+                               reason="Worn for only part of a scene."))
         wearers = list(dict.fromkeys([*(look.get("wearer") or []), cid]))
         if wearers != (look.get("wearer") or []):
             changes.append(_ch("set_field", oid, field="look.wearer", value=", ".join(wearers), reason=f"Worn by {e['name']}."))
@@ -150,7 +177,8 @@ def draft(cid: str, user_email: str) -> dict:
             if sid not in have:
                 changes.append(_ch("link_scene", oid, scene=sid, reason=f"Worn in this scene ({o['story_day']})."))
     checked = ask.check_changes(changes, bb, catalog.categories())
-    table = "\n".join(f"- {o['name']} ({len(o['scenes'])} scenes){'' if o['existing'] else ' NEW'}" for o in data["outfits"])
+    table = "\n".join(f"- {o['name']} ({len(o['scenes'])} scenes){'' if o['existing'] else ' NEW'}"
+                      + (f" - {o['moment']}" if o.get("moment") else "") for o in data["outfits"])
     prop = {"id": uuid.uuid4().hex[:10], "scope": {"item": cid}, "prompt": f"Costume plan for {e['name']}",
             "summary": f"{data['summary']}\n\n{table}", "changes": checked, "by": user_email,
             "at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "usage": usage, "searches": searches,

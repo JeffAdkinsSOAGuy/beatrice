@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.6.0 (story days, costume plan)"
+VERSION = "0.6.1 (design options, outfits mid-scene)"
 
 
 def _repo_or_503():
@@ -349,6 +349,7 @@ def wardrobe_for(cid: str, user: User = Depends(require("read"))):
             sc = sorted(w.get("scenes", []), key=lambda s: num.get(s, 999))
             days = list(dict.fromkeys(names.get(day.get(s), "?") for s in sc))
             out.append({"id": w["id"], "name": w["name"], "era": lk.get("era", ""), "scenes": [num.get(s) for s in sc],
-                        "days": days, "has_concept": bool((w.get("looks") or {}).get("concept"))})
+                        "days": days, "moment": lk.get("moment", ""),
+                        "has_concept": bool((w.get("looks") or {}).get("concept"))})
     out.sort(key=lambda w: (w["scenes"] or [999])[0])
     return {"wardrobe": out}

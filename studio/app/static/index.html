@@ -157,7 +157,7 @@ async function loadWardrobe(cid) {
   if (!$('#wardrobe')) return;
   $('#wardrobe').innerHTML = `<div class="card">
     ${w.wardrobe.length ? `<table>${w.wardrobe.map(o => `<tr class="link" onclick="location.hash='#/item/${o.id}'">
-      <td>${esc(o.name)}<div class="st">${esc(o.id)}${o.era ? ' · ' + esc(o.era) : ''}</div></td>
+      <td>${esc(o.name)}<div class="st">${esc(o.id)}${o.era ? ' · ' + esc(o.era) : ''}${o.moment ? '<br>only: ' + esc(o.moment) : ''}</div></td>
       <td class="st">${esc(o.days.join(', '))}</td><td class="st">${o.scenes.length ? 'scenes ' + o.scenes.join(', ') : 'no scenes'}</td><td>${o.has_concept ? '🖼' : ''}</td></tr>`).join('')}</table>`
       : '<p class="st">No outfits yet.</p>'}
     ${can('ask') ? `<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="p" id="planb" onclick="doPlan('${esc(cid)}')">Draft costume plan</button>
@@ -189,11 +189,13 @@ function drawConcepts() {
   if (C.error) { $('#concepts').innerHTML = `<p class="st">${esc(C.error)}</p>`; return; }
   $('#concepts').innerHTML = `<div class="card">
     <div style="display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap">
-      ${C.concept ? `<div><img src="${imgUrl(C.concept)}" style="max-width:260px;max-height:200px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in" onclick="openBox('gc',0)"><div class="st">Chosen: ${esc(C.concept_from || '')}</div></div>` : '<span class="st">No concept chosen yet.</span>'}
+      ${C.concept ? `<div>${C.design ? `<div class="st" style="max-width:260px"><b>Chosen design:</b> ${esc(C.design)}</div>` : ''}<img src="${imgUrl(C.concept)}" style="max-width:260px;max-height:200px;border-radius:8px;border:1px solid var(--line);cursor:zoom-in" onclick="openBox('gc',0)"><div class="st">Chosen: ${esc(C.concept_from || '')}</div></div>` : '<span class="st">No concept chosen yet.</span>'}
       <div style="flex:1;min-width:240px">
         ${can('edit') ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
           ${many ? '' : `<label class="st">takes <input id="cptakes" type="number" min="1" max="4" value="2" style="width:44px"></label>`}
-          <button class="p" onclick="genConcepts()">Generate ${many ? n + ' variants' : 'concepts'}</button></div>` : ''}
+          <button class="p" onclick="genConcepts()">Generate ${many ? n + ' design options' : 'concepts'}</button>
+          ${can('ask') ? `<button onclick="designOptions()">${many ? 'New design options…' : 'Design options…'}</button>` : ''}</div>
+          <div class="st" id="optst" style="margin-top:4px">${many ? 'One image per design option. Choose the one you want; it becomes the design this outfit is made in.' : 'Every take uses the same description, so they look alike. Use Design options for genuinely different designs to choose between.'}</div>` : ''}
         <details style="margin-top:8px"><summary class="st">Prompt${C.own_prompt ? ' (the item’s own look.prompt)' : ' (built from the description; set look.prompt with Ask to change it)'} · ${esc(C.size)}</summary>
           ${C.prompts.map(p => `<p class="st">${esc(p)}</p>`).join('')}</details>
       </div>
@@ -204,6 +206,21 @@ function drawConcepts() {
   ${C.jobs.length ? `<div class="card" style="margin-top:12px"><b>Jobs</b>${C.jobs.map(j => `<div class="st" style="margin-top:6px"><b>${esc(j.title)}</b><br>${j.items.map(i =>
     `<span class="${i.status === 'done' ? 'ok' : (i.status === 'error' || i.status === 'blocked') ? 'err' : ''}">${esc(i.label)}: ${esc(i.status)}${i.msg ? ' — ' + esc(i.msg) : ''}</span>`).join('<br>')}</div>`).join('')}</div>` : ''}`;
   if (C.concept) GALLERIES.gc = {items: [{p: C.concept, name: C.concept_from || 'chosen'}], chosen: C.concept_from || 'chosen', choose: () => {}};
+}
+// Design options: Claude drafts ~6 clearly different designs as look.variants (reviewed in Ask);
+// Generate then makes one image per option.
+async function designOptions() {
+  const what = CP.category === 'wardrobe' ? 'outfit' : CP.category === 'set' ? 'set' : 'item';
+  const prompt = `Draft 6 genuinely different design options for this ${what}, as look.variants (one option per line). `
+    + `Each must keep everything the script requires (era, story details such as pockets or what is said about it, who wears or uses it), `
+    + `but differ clearly from the others in colour, material, silhouette or form, and trim or detail. `
+    + `Start each line with a short label (A:, B:, ...) and keep it under 60 words. Replace any existing look.variants.`;
+  const st = $('#optst'); if (st) st.textContent = 'Drafting design options… (about 30–60 s)';
+  try {
+    PROP = await api('/api/ask', {item: CP.id, prompt}); drawProposal();
+    if (st) st.textContent = 'Review the options in the Ask panel and Apply; then click Generate.';
+    const pr = $('#prop'); if (pr) pr.scrollIntoView({behavior: 'smooth'});
+  } catch (e) { if (st) st.innerHTML = `<span class="err">${esc(e.message)}</span>`; }
 }
 async function genConcepts() {
   const t = $('#cptakes');

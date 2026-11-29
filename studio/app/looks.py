@@ -10,6 +10,7 @@ Chosen images are written into the repo under Previs/Looks/<id>/ and recorded in
 """
 
 import base64
+import re
 import json
 import threading
 import time
@@ -419,8 +420,21 @@ def start_views(cid: str, costume_id: str, views: list[str], per_view: int) -> s
     allviews = _cfg(bb).get("views", {})
     prefix = f"Looks/{cid}/{costume_id}/candidates"
     tasks, taken = [], set()
+    # A chosen dress-form design for this outfit is the garment to wear: the front view gets it
+    # as a second reference, with its design text.
+    ward = next((x for x in bb["catalog"] if x["id"] == costume_id), None) if costume_id != "default" else None
+    wlooks = (ward or {}).get("looks") or {}
+    garment_img = chosen_bytes(wlooks["concept"]) if wlooks.get("concept") else None
+    if wlooks.get("concept_design"):
+        cos = {**cos, "costume": f"{cos.get('costume', '').rstrip('.')}. Chosen design: {wlooks['concept_design']}"}
     for v in views:
-        if v == "front":
+        if v == "front" and garment_img:
+            refs = [face_img, garment_img]
+            p = view_prompt(e.get("look") or {}, cos, allviews[v]).replace(
+                "same face, same features, same hair.",
+                "same face, same features, same hair (first reference image). The figure wears exactly the costume "
+                "shown on the dress form in the second reference image: same garment, colour, fabric, cut and trim.", 1)
+        elif v == "front":
             refs, p = [face_img], view_prompt(e.get("look") or {}, cos, allviews[v])
         else:
             refs, p = [face_img, front_img], view_prompt(e.get("look") or {}, cos, allviews[v], match_front=True)
@@ -480,7 +494,10 @@ def concept_prompts(e: dict) -> tuple[list[str], str]:
         return [base.replace("[VARIANT]", "").strip()], size
     if "[VARIANT]" in base:
         return [base.replace("[VARIANT]", v) for v in variants], size
-    return [f"{base} {v}" for v in variants], size
+    # Design options: each must look genuinely different, so its colour, fabric and cut win over
+    # any given in the base description.
+    return [f"{base} DESIGN OPTION (takes precedence over any colour, fabric, cut or trim given above): {v}"
+            for v in variants], size
 
 
 def concept_state(cid: str) -> dict:
@@ -495,7 +512,8 @@ def concept_state(cid: str) -> dict:
     return {"id": cid, "name": e["name"], "category": e.get("category", ""), "prompts": prompts, "size": size,
             "error": err, "own_prompt": bool((e.get("look") or {}).get("prompt")),
             "candidates": storage.list_names(f"Looks/{cid}/candidates"),
-            "concept": lk.get("concept"), "concept_from": lk.get("concept_from"), "jobs": jobs_for(cid)}
+            "concept": lk.get("concept"), "concept_from": lk.get("concept_from"),
+            "design": lk.get("concept_design", ""), "jobs": jobs_for(cid)}
 
 
 def start_concepts(cid: str, takes: int = 2) -> str:
@@ -524,8 +542,20 @@ def choose_concept(cid: str, candidate: str, user_name: str = "") -> dict:
     data = storage.get(f"Looks/{cid}/candidates/{candidate}")
     dst = f"{root}/{cid}/concept.png"
 
+    # Which design option made this candidate (concept_NN_k -> option NN), so the choice locks it in.
+    variants = [v for v in ((e.get("look") or {}).get("variants") or []) if v.strip()]
+    design = ""
+    m = re.match(r"concept_(\d+)_", candidate)
+    if m and variants and 1 <= int(m.group(1)) <= len(variants):
+        design = variants[int(m.group(1)) - 1]
+
     def record(lk):
         lk["concept"] = dst
         lk["concept_from"] = candidate
-    commit = _save_choice(cid, dst, data, record, f"Concept: {e['name']}", user_name)
-    return {"concept": dst, "commit": commit}
+        if design:
+            lk["concept_design"] = design
+        else:
+            lk.pop("concept_design", None)
+    commit = _save_choice(cid, dst, data, record, f"Concept: {e['name']}" + (f" ({design[:60]})" if design else ""),
+                          user_name)
+    return {"concept": dst, "commit": commit, "design": design}
