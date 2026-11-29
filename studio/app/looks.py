@@ -21,7 +21,8 @@ from . import lfs, repo, services, storage
 
 FACE_SIZE = "1024x1024"
 VIEW_SIZE = "1024x1536"
-POOL = cf.ThreadPoolExecutor(max_workers=3)
+# Two images at a time per app worker: more trips Azure's image rate limit (429s).
+POOL = cf.ThreadPoolExecutor(max_workers=2)
 _job_lock = threading.Lock()
 
 
@@ -93,7 +94,7 @@ def _image_client():
     from openai import OpenAI
     ep = os.environ.get("AZURE_OPENAI_ENDPOINT", "https://jma0426.services.ai.azure.com").rstrip("/")
     token = services.credential().get_token("https://ai.azure.com/.default").token
-    return OpenAI(base_url=f"{ep}/openai/v1/", api_key=token, max_retries=3)
+    return OpenAI(base_url=f"{ep}/openai/v1/", api_key=token, max_retries=2)  # long 429 waits are handled in generate()
 
 
 def _deployment() -> str:
@@ -107,6 +108,26 @@ def _blocked(e: Exception) -> bool:
 
 
 def generate(prompt: str, size: str, refs: list[bytes] | None = None, transparent: bool = False) -> bytes:
+    """Generate one image, waiting and retrying while Azure says 'too many requests' (429),
+    rather than failing the job. Up to about 10 minutes of waiting in all."""
+    import openai
+    delay = 20.0
+    for attempt in range(8):
+        try:
+            return _generate_once(prompt, size, refs, transparent)
+        except openai.RateLimitError as e:
+            if attempt == 7:
+                raise RuntimeError("Azure's image rate limit stayed busy for 10 minutes; generate this one again later.") from e
+            after = None
+            try:
+                after = float(e.response.headers.get("retry-after", ""))
+            except (AttributeError, TypeError, ValueError):
+                pass
+            time.sleep(min(max(after or delay, 5.0), 120.0))
+            delay = min(delay * 1.6, 120.0)
+
+
+def _generate_once(prompt: str, size: str, refs, transparent: bool) -> bytes:
     client, dep = _image_client(), _deployment()
     try:
         if refs:

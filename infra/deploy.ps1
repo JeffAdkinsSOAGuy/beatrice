@@ -134,9 +134,11 @@ Write-Host "== App code"
 $zip = Join-Path $env:TEMP 'beatrice-studio.zip'
 if (Test-Path $zip) { Remove-Item $zip }
 $py = @"
-import subprocess, sys, zipfile, pathlib, tempfile
+import subprocess, sys, zipfile, pathlib, tempfile, shutil, atexit
 root = pathlib.Path(sys.argv[1]); out = sys.argv[2]
-pkgs = pathlib.Path(tempfile.mkdtemp()) / 'site-packages'
+tmp = tempfile.mkdtemp(prefix='beatrice-studio-pkgs-')
+atexit.register(shutil.rmtree, tmp, True)  # always remove the downloaded packages (a few hundred MB)
+pkgs = pathlib.Path(tmp) / 'site-packages'
 # Linux (manylinux) wheels for App Service's Python 3.12, installed here, shipped in the zip.
 subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', '-r', str(root / 'requirements.txt'),
                 '--target', str(pkgs), '--platform', 'manylinux2014_x86_64', '--platform', 'manylinux_2_17_x86_64',
@@ -170,8 +172,12 @@ print(n, 'files')
 if ($LASTEXITCODE -ne 0) { throw 'Could not build the app zip.' }
 # Don't let az wait for start-up: its 10-minute limit can expire on a slow first start even
 # though the site comes up. Upload, then watch the app's own health endpoint for the new version.
-Invoke-Az @('webapp', 'deploy', '-n', $Name, '-g', $ResourceGroup, '--src-path', $zip, '--type', 'zip',
-  '--track-status', 'false', '-o', 'none') | Out-Null
+try {
+  Invoke-Az @('webapp', 'deploy', '-n', $Name, '-g', $ResourceGroup, '--src-path', $zip, '--type', 'zip',
+    '--track-status', 'false', '-o', 'none') | Out-Null
+} finally {
+  Remove-Item $zip -ErrorAction SilentlyContinue   # don't leave the bundle in Temp
+}
 $want = (Select-String -Path "$Root\studio\app\main.py" -Pattern '^VERSION = "([^"]+)"').Matches[0].Groups[1].Value
 $url = "https://$Name.azurewebsites.net/api/health"
 Write-Host "Uploaded. Waiting for version $want at $url"
