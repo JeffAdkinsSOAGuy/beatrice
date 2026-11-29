@@ -396,7 +396,17 @@
       },
       "looks": {
         "face": "Previs/Looks/char.durand/face.png",
-        "face_from": "face_03_1.png"
+        "face_from": "face_03_1.png",
+        "views": {
+          "ward.durand_xmas": {
+            "front": "Previs/Looks/char.durand/ward.durand_xmas/front.png"
+          }
+        },
+        "views_from": {
+          "ward.durand_xmas": {
+            "front": "front_2.png"
+          }
+        }
       }
     },
     {
