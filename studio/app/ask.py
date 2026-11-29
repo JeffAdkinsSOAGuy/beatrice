@@ -45,6 +45,12 @@ Operations:
 - add_item: a new item. `item` is the new id, `category` one of: {categories}; `name` and
   `value` (its description) required.
 - link_scene / unlink_scene: `item` and `scene` (a registry id).
+- set_scene: change a scene in the registry. `scene` is its id, `field` is "day" (a story day id)
+  or "era" (free text, for scenes set in another period, e.g. "1920s"); `value` the new value.
+  `item` repeats the scene id.
+- add_story_day: a new story day. `item` is its id (day.<short_name>), `name` its label,
+  `value` when it is (e.g. "Spring 1909"). Story days are the units of costume continuity:
+  everyone keeps the same clothes within a story day unless the script says they change.
 Unused fields are null."""
 
 CHANGE_SCHEMA = {
@@ -56,7 +62,8 @@ CHANGE_SCHEMA = {
             "items": {
                 "type": "object",
                 "properties": {
-                    "op": {"type": "string", "enum": ["set_field", "add_item", "link_scene", "unlink_scene"]},
+                    "op": {"type": "string", "enum": ["set_field", "add_item", "link_scene", "unlink_scene",
+                                                      "set_scene", "add_story_day"]},
                     "item": {"type": "string"},
                     "field": {"type": ["string", "null"]},
                     "category": {"type": ["string", "null"]},
@@ -111,8 +118,13 @@ def _context(scope: dict) -> str:
     reg = scenes.load()
     idx = "\n".join(f"{i['id']} | {i['category']} | {i['name']} | scenes: {', '.join(i['scenes']) or '-'}"
                     for i in catalog.items())
-    scene_list = "\n".join(f"{s['number']}. {s['id']}: {s['heading']}" for s in reg["scenes"])
-    parts = [f"CURRENT DRAFT: {reg['draft']}", f"SCENE REGISTRY:\n{scene_list}", f"CATALOG INDEX:\n{idx}"]
+    scene_list = "\n".join(f"{s['number']}. {s['id']}: {s['heading']}"
+                           + (f" [day: {s['day']}]" if s.get("day") else "")
+                           + (f" [era: {s['era']}]" if s.get("era") else "") for s in reg["scenes"])
+    day_list = "\n".join(f"{d['id']}: {d['name']} ({d.get('when', '')})" + (f" - {d['note']}" if d.get("note") else "")
+                         for d in reg.get("days", [])) or "(none yet)"
+    parts = [f"CURRENT DRAFT: {reg['draft']}", f"STORY DAYS (in story order):\n{day_list}",
+             f"SCENE REGISTRY:\n{scene_list}", f"CATALOG INDEX:\n{idx}"]
     if scope.get("scene"):
         parts.append(_scene_block(scope["scene"]))
     if scope.get("item"):
@@ -124,7 +136,7 @@ def _context(scope: dict) -> str:
     return "\n\n".join(parts)
 
 
-def _validate(ch: dict, item_ids: set, scene_ids: set, cats: list) -> str:
+def _validate(ch: dict, item_ids: set, scene_ids: set, cats: list, new_days: set = frozenset()) -> str:
     op, item = ch["op"], ch["item"]
     if op == "set_field":
         if item not in item_ids:
@@ -145,10 +157,26 @@ def _validate(ch: dict, item_ids: set, scene_ids: set, cats: list) -> str:
             return f"No item {item}."
         if ch.get("scene") not in scene_ids:
             return f"No scene {ch.get('scene')}."
+    elif op == "set_scene":
+        if ch.get("scene") not in scene_ids:
+            return f"No scene {ch.get('scene')}."
+        if ch.get("field") not in scenes.KEPT_FIELDS:
+            return f"Scene field {ch.get('field')} can't be changed here."
+        day_ids = {d["id"] for d in scenes.days()} | set(new_days)
+        if ch["field"] == "day" and ch.get("value") not in day_ids:
+            return f"No story day {ch.get('value')}."
+    elif op == "add_story_day":
+        if not item.startswith("day.") or item in {d["id"] for d in scenes.days()}:
+            return f"{item} isn't a new story day id (day.<name>)."
+        if not ch.get("name"):
+            return "A story day needs a name."
     return ""
 
 
 def _current(ch: dict, bb: dict):
+    if ch["op"] == "set_scene":
+        s = next((x for x in (scenes.load() or {}).get("scenes", []) if x["id"] == ch.get("scene")), {})
+        return s.get(ch.get("field") or "")
     e = next((x for x in bb["catalog"] if x["id"] == ch["item"]), None)
     if not e or ch["op"] != "set_field":
         return None
@@ -197,23 +225,23 @@ def search_script(query: str, limit: int = 25) -> str:
     return "\n".join(hits) or f"No matches for '{query}'."
 
 
-def propose(scope: dict, prompt: str, user_email: str) -> dict:
-    cats = catalog.categories()
-    system = RULES.format(fields=", ".join(sorted(catalog.EDITABLE)), categories=", ".join(cats))
-    messages = [{"role": "user", "content": f"{_context(scope)}\n\nREQUEST FROM JEFF:\n{prompt}"}]
+def call_with_search(system: str, content: str, schema: dict, max_rounds: int = 8,
+                     effort: str = "medium", max_tokens: int = 16000):
+    """Claude with the script-search tool, answering in `schema`. Returns (data, usage, searches)."""
+    messages = [{"role": "user", "content": content}]
     usage = {"in": 0, "out": 0}
     searches = []
-    for _ in range(8):  # a few searches, then the answer
+    for _ in range(max_rounds):  # a few searches, then the answer
         try:
-            r = services.claude().messages.create(
+            with services.claude().messages.stream(
                 model=services.claude_model(),
-                max_tokens=16000,
+                max_tokens=max_tokens,
                 system=system,
                 tools=[SEARCH_TOOL],
-                output_config={"effort": "medium",
-                               "format": {"type": "json_schema", "schema": CHANGE_SCHEMA}},
+                output_config={"effort": effort, "format": {"type": "json_schema", "schema": schema}},
                 messages=messages,
-            )
+            ) as stream:
+                r = stream.get_final_message()
         except anthropic.APIStatusError as e:
             raise RuntimeError(f"Claude returned {e.status_code}: {e.message}") from e
         usage["in"] += r.usage.input_tokens
@@ -221,7 +249,7 @@ def propose(scope: dict, prompt: str, user_email: str) -> dict:
         if r.stop_reason == "refusal":
             raise RuntimeError("Claude declined this request. Try rewording it.")
         if r.stop_reason == "max_tokens":
-            raise RuntimeError("The answer was too long and got cut off. Ask for fewer changes at once.")
+            raise RuntimeError("The answer was too long and got cut off. Ask for less at once.")
         if r.stop_reason != "tool_use":
             break
         messages.append({"role": "assistant", "content": r.content})
@@ -234,18 +262,18 @@ def propose(scope: dict, prompt: str, user_email: str) -> dict:
         messages.append({"role": "user", "content": results})
     else:
         raise RuntimeError("Claude kept searching without answering. Try a narrower request.")
-    data = json.loads(next(b.text for b in r.content if b.type == "text"))
+    return json.loads(next(b.text for b in r.content if b.type == "text")), usage, searches
+
+
+def propose(scope: dict, prompt: str, user_email: str) -> dict:
+    cats = catalog.categories()
+    system = RULES.format(fields=", ".join(sorted(catalog.EDITABLE)), categories=", ".join(cats))
+    data, usage, searches = call_with_search(system, f"{_context(scope)}\n\nREQUEST FROM JEFF:\n{prompt}", CHANGE_SCHEMA)
 
     bb = repo.load_beatbook()
     item_ids = {e["id"] for e in bb["catalog"]}
     scene_ids = {s["id"] for s in scenes.load()["scenes"]}
-    changes = []
-    for ch in data["changes"]:
-        # Items added earlier in the same proposal can be linked or edited by later changes.
-        if ch["op"] != "add_item" and any(c["op"] == "add_item" and c["item"] == ch["item"] for c in changes):
-            item_ids = item_ids | {ch["item"]}
-        changes.append({**ch, "problem": _validate(ch, item_ids, scene_ids, cats),
-                        "current": _current(ch, bb)})
+    changes = check_changes(data["changes"], bb, cats)
     pid = uuid.uuid4().hex[:10]
     prop = {"id": pid, "scope": scope, "prompt": prompt, "summary": data["summary"],
                       "changes": changes, "by": user_email,
@@ -253,6 +281,21 @@ def propose(scope: dict, prompt: str, user_email: str) -> dict:
                       "usage": usage, "searches": searches}
     save_proposal(prop)
     return prop
+
+
+def check_changes(raw: list, bb: dict, cats: list) -> list:
+    """Validate a list of proposed changes; items and story days added earlier in the list count."""
+    item_ids = {e["id"] for e in bb["catalog"]}
+    scene_ids = {s["id"] for s in scenes.load()["scenes"]}
+    new_days, out = set(), []
+    for ch in raw:
+        if ch["op"] != "add_item" and any(c["op"] == "add_item" and c["item"] == ch["item"] for c in out):
+            item_ids = item_ids | {ch["item"]}
+        out.append({**ch, "problem": _validate(ch, item_ids, scene_ids, cats, new_days),
+                    "current": _current(ch, bb)})
+        if ch["op"] == "add_story_day" and not out[-1]["problem"]:
+            new_days.add(ch["item"])
+    return out
 
 
 def _set_path(entry: dict, field: str, value: str) -> None:
@@ -280,7 +323,7 @@ def apply(pid: str, accepted: list[int], user_name: str = "") -> dict:
             first = (p.get("prompt") or "catalog changes").strip().splitlines()[0][:72]
             msg = (f"Studio: {first}\n\n{len(ok)} change(s) accepted in Beatrice Studio"
                    + (f" by {user_name}." if user_name else "."))
-            result["commit"] = repo.commit_and_push_locked(["Previs/beatbook.json"], msg)
+            result["commit"] = repo.commit_and_push_locked(["Previs/beatbook.json", "Script/scenes.json"], msg)
         return result
 
 
@@ -289,14 +332,28 @@ def _apply_locked(pid: str, p: dict, accepted: list[int]) -> dict:
     item_ids = {e["id"] for e in bb["catalog"]}
     scene_ids = {s["id"] for s in scenes.load()["scenes"]}
     cats = catalog.categories()
+    reg = scenes.load()
+    reg_changed = False
+    new_days = set()
     done = []
-    for i in accepted:
+    for i in sorted(accepted):
         ch = p["changes"][i]
-        problem = _validate(ch, item_ids, scene_ids, cats)
+        problem = _validate(ch, item_ids, scene_ids, cats, new_days)
         if problem:
             done.append({"index": i, "ok": False, "detail": problem})
             continue
-        if ch["op"] == "add_item":
+        if ch["op"] == "add_story_day":
+            reg.setdefault("days", []).append({"id": ch["item"], "name": ch["name"], "when": ch.get("value") or "", "note": ""})
+            new_days.add(ch["item"])
+            reg_changed = True
+        elif ch["op"] == "set_scene":
+            sc = next(x for x in reg["scenes"] if x["id"] == ch["scene"])
+            if ch.get("value"):
+                sc[ch["field"]] = ch["value"]
+            else:
+                sc.pop(ch["field"], None)
+            reg_changed = True
+        elif ch["op"] == "add_item":
             new = {"id": ch["item"], "category": ch["category"], "name": ch["name"],
                    "description": ch.get("value") or "", "build": "", "status": "needed", "scenes": []}
             bb["catalog"].append(new)
@@ -312,5 +369,7 @@ def _apply_locked(pid: str, p: dict, accepted: list[int]) -> dict:
                 e["scenes"] = [s for s in e.get("scenes", []) if s != ch["scene"]]
         done.append({"index": i, "ok": True})
     repo.save_beatbook(bb)
+    if reg_changed:
+        scenes.save(reg)
     _prop_path(pid).unlink(missing_ok=True)
     return {"applied": done}

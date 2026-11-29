@@ -19,7 +19,7 @@ from . import ask, catalog, repo, scenes, services
 from .auth import User, current_user, require
 
 HERE = Path(__file__).resolve().parent
-VERSION = "0.5.1 (looks: versions kept)"
+VERSION = "0.6.0 (story days, costume plan)"
 
 
 def _repo_or_503():
@@ -124,7 +124,7 @@ def list_scenes(user: User = Depends(require("read"))):
     for it in catalog.items():
         for s in it["scenes"]:
             counts[s] = counts.get(s, 0) + 1
-    return {"draft": reg["draft"],
+    return {"draft": reg["draft"], "days": reg.get("days", []),
             "scenes": [{**s, "items": counts.get(s["id"], 0)} for s in reg["scenes"]]}
 
 
@@ -135,7 +135,8 @@ def get_scene(scene_id: str, user: User = Depends(require("read"))):
         t = scenes.scene_text(scene_id)
     except KeyError:
         raise HTTPException(404, f"No scene {scene_id}.")
-    return {**t, "items": catalog.scene_items(scene_id)}
+    day = next((d for d in scenes.days() if d["id"] == t.get("day")), None)
+    return {**t, "items": catalog.scene_items(scene_id), "day_info": day}
 
 
 @app.get("/api/items")
@@ -315,3 +316,39 @@ def concepts_choose(cid: str, body: dict = Body(...), user: User = Depends(requi
 def looks_restore(cid: str, body: dict = Body(...), user: User = Depends(require("edit"))):
     _repo_or_503()
     return _looks_call(looks.restore_version, cid, int(body["version"]), user.name)
+
+
+# ---------------------------------------------------------------- costume plan and story days
+
+from . import plan  # noqa: E402
+
+
+@app.post("/api/plan/{cid}")
+def costume_plan(cid: str, user: User = Depends(require("ask"))):
+    _repo_or_503()
+    try:
+        return plan.draft(cid, user.email)
+    except KeyError:
+        raise HTTPException(404, f"No character {cid}.")
+    except RuntimeError as e:
+        raise HTTPException(502, str(e))
+
+
+@app.get("/api/wardrobe/{cid}")
+def wardrobe_for(cid: str, user: User = Depends(require("read"))):
+    _repo_or_503()
+    bb = repo.load_beatbook()
+    reg = scenes.load()
+    num = {s["id"]: s["number"] for s in reg["scenes"]}
+    day = {s["id"]: s.get("day") for s in reg["scenes"]}
+    names = {d["id"]: d["name"] for d in reg.get("days", [])}
+    out = []
+    for w in bb["catalog"]:
+        lk = w.get("look") or {}
+        if w.get("category") == "wardrobe" and cid in (lk.get("wearer") or []):
+            sc = sorted(w.get("scenes", []), key=lambda s: num.get(s, 999))
+            days = list(dict.fromkeys(names.get(day.get(s), "?") for s in sc))
+            out.append({"id": w["id"], "name": w["name"], "era": lk.get("era", ""), "scenes": [num.get(s) for s in sc],
+                        "days": days, "has_concept": bool((w.get("looks") or {}).get("concept"))})
+    out.sort(key=lambda w: (w["scenes"] or [999])[0])
+    return {"wardrobe": out}

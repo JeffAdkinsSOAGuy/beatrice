@@ -84,9 +84,10 @@ async function runCheck() {
 async function sceneList() {
   const j = await api('/api/scenes');
   $('#main').innerHTML = `<h2>Scenes</h2><div class="st">Draft ${esc(j.draft)} · ${j.scenes.length} scenes</div>
-    <table><tr><th>#</th><th>Scene</th><th>Speaking</th><th>Words</th><th>Items</th></tr>
+    <table><tr><th>#</th><th>Scene</th><th>Story day</th><th>Speaking</th><th>Words</th><th>Items</th></tr>
     ${j.scenes.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'">
       <td>${s.number}</td><td>${esc(s.heading)}<div class="st">${esc(s.id)}${s.beatbook ? ' · blocked' : ''}</div></td>
+      <td class="st">${esc((j.days.find(d => d.id === s.day) || {}).name || '')}${s.era ? `<br><span class="pill">${esc(s.era)}</span>` : ''}</td>
       <td class="st">${esc(s.speakers.join(', '))}</td><td>${s.words}</td><td>${s.items || ''}</td></tr>`).join('')}</table>`;
 }
 
@@ -94,6 +95,7 @@ async function scenePage(id) {
   const s = await api('/api/scenes/' + encodeURIComponent(id));
   $('#main').innerHTML = `<a href="#/scenes">← Scenes</a>
     <h2>${s.number}. ${esc(s.heading)}</h2><div class="st">${esc(s.id)}${s.beatbook ? ' · blocked as ' + esc(s.beatbook) : ''} · ${s.words} words</div>
+    ${s.day_info ? `<p><span class="pill">${esc(s.day_info.name)}</span> <span class="st">${esc(s.day_info.when || '')}${s.day_info.note ? ' · ' + esc(s.day_info.note) : ''}</span>${s.era ? ` <span class="pill">set in ${esc(s.era)}</span>` : ''}</p>` : ''}
     ${s.beatbook ? `<p><button class="p" onclick="location.hash='#/previs/${previsHash(s.beatbook)}'">Open blocking: plan, beats, paths, cameras</button></p>` : ''}
     <div class="two"><div><h3>Script</h3><div class="script">${s.elements.map(e => e.kind === 'speech'
         ? `<div class="el"><div class="who">${esc(e.who)}</div>${esc(e.text)}</div>`
@@ -142,10 +144,34 @@ async function itemPage(id) {
       <h3>Scenes (${it.scene_details.length})</h3>
       ${it.scene_details.length ? `<table>${it.scene_details.map(s => `<tr class="link" onclick="location.hash='#/scene/${s.id}'"><td>${s.number}</td><td>${esc(s.heading)}</td></tr>`).join('')}</table>` : '<p class="st">Not linked to any scene yet.</p>'}
     </div><div>${askPanel({item: it.id}, 'e.g. "Describe this from the script" or "Link this to every scene it appears in"')}</div></div>
-    ${['character', 'extra'].includes(it.category) ? `<h3>Looks</h3><div id="looks"><p class="st">Loading…</p></div>`
+    ${['character', 'extra'].includes(it.category) ? `<h3>Wardrobe</h3><div id="wardrobe"><p class="st">Loading…</p></div><h3>Looks</h3><div id="looks"><p class="st">Loading…</p></div>`
       : it.category !== 'animation' ? `<h3>Concept images</h3><div id="concepts"><p class="st">Loading…</p></div>` : ''}`;
-  if (['character', 'extra'].includes(it.category)) loadLooks(it.id);
+  if (['character', 'extra'].includes(it.category)) { loadLooks(it.id); loadWardrobe(it.id); }
   else if (it.category !== 'animation') loadConcepts(it.id);
+}
+
+// ---------------------------------------------------------------- wardrobe and costume plan
+async function loadWardrobe(cid) {
+  let w;
+  try { w = await api('/api/wardrobe/' + encodeURIComponent(cid)); } catch (e) { $('#wardrobe').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (!$('#wardrobe')) return;
+  $('#wardrobe').innerHTML = `<div class="card">
+    ${w.wardrobe.length ? `<table>${w.wardrobe.map(o => `<tr class="link" onclick="location.hash='#/item/${o.id}'">
+      <td>${esc(o.name)}<div class="st">${esc(o.id)}${o.era ? ' · ' + esc(o.era) : ''}</div></td>
+      <td class="st">${esc(o.days.join(', '))}</td><td class="st">${o.scenes.length ? 'scenes ' + o.scenes.join(', ') : 'no scenes'}</td><td>${o.has_concept ? '🖼' : ''}</td></tr>`).join('')}</table>`
+      : '<p class="st">No outfits yet.</p>'}
+    ${can('ask') ? `<div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="p" id="planb" onclick="doPlan('${esc(cid)}')">Draft costume plan</button>
+      <span class="st" id="planst">One outfit per change of clothes, by story day, from the script. You review it below in Ask.</span></div>` : ''}
+  </div>`;
+}
+async function doPlan(cid) {
+  $('#planb').disabled = true; $('#planst').textContent = 'Reading the script and drafting outfits… (usually 1–3 minutes)';
+  try {
+    PROP = await api('/api/plan/' + encodeURIComponent(cid), {});
+    drawProposal(); $('#planst').textContent = 'Drafted. Review the changes in the Ask panel, untick anything you disagree with, then Apply.';
+    const p = $('#prop'); if (p) p.scrollIntoView({behavior: 'smooth'});
+  } catch (e) { $('#planst').innerHTML = `<span class="err">${esc(e.message)}</span>`; }
+  $('#planb').disabled = false;
 }
 
 // ---------------------------------------------------------------- concept images (sets, gowns, props...)
@@ -362,6 +388,8 @@ function describe(c) {
   if (c.op === 'add_item') return `Add <b>${esc(c.item)}</b> <span class="pill">${esc(c.category)}</span> “${esc(c.name)}”<div class="after">${esc(c.value)}</div>`;
   if (c.op === 'link_scene') return `Link <b>${esc(c.item)}</b> to scene <b>${esc(c.scene)}</b>`;
   if (c.op === 'unlink_scene') return `Unlink <b>${esc(c.item)}</b> from scene <b>${esc(c.scene)}</b>`;
+  if (c.op === 'add_story_day') return `Add story day <b>${esc(c.item)}</b> “${esc(c.name)}” <span class="st">${esc(c.value)}</span>`;
+  if (c.op === 'set_scene') return `Scene <b>${esc(c.scene)}</b> · ${esc(c.field)}${c.current ? `<div class="before">${esc(c.current)}</div>` : ''}<div class="after">${esc(c.value)}</div>`;
   const before = Array.isArray(c.current) ? c.current.join('\n') : (c.current ?? '');
   return `Set <b>${esc(c.item)}</b> · ${esc(c.field)}${before ? `<div class="before">${esc(before)}</div>` : ''}<div class="after">${esc(c.value)}</div>`;
 }

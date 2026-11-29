@@ -12,7 +12,9 @@
         "PERCELLA",
         "MRS. ROGERS"
       ],
-      "words": 392
+      "words": 392,
+      "day": "day.1843",
+      "era": "1843"
     },
     {
       "id": "sc.fenwick_office",
@@ -26,7 +28,8 @@
         "PERCELLA"
       ],
       "words": 794,
-      "beatbook": "fenwick_a"
+      "beatbook": "fenwick_a",
+      "day": "day.ce1908"
     },
     {
       "id": "sc.scottoline_rooms_saffron_hill_clerkenwell",
@@ -38,7 +41,8 @@
         "MEREDITH",
         "PAULINE"
       ],
-      "words": 610
+      "words": 610,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_studio",
@@ -51,7 +55,8 @@
         "FELICITY",
         "MARY"
       ],
-      "words": 670
+      "words": 670,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_showroom",
@@ -64,7 +69,8 @@
         "ELIZABETH",
         "ADELAIDE"
       ],
-      "words": 229
+      "words": 229,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_white_presentation_room",
@@ -79,7 +85,8 @@
         "PATSY",
         "ADELAIDE"
       ],
-      "words": 761
+      "words": 761,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_studio_2",
@@ -90,7 +97,8 @@
         "BEATRICE",
         "LADY CRANMOOR"
       ],
-      "words": 616
+      "words": 616,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_showroom_2",
@@ -101,7 +109,8 @@
         "PERCELLA",
         "MAVIOUS"
       ],
-      "words": 868
+      "words": 868,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_studio_3",
@@ -111,7 +120,8 @@
         "BEATRICE",
         "PATSY"
       ],
-      "words": 516
+      "words": 516,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.margaret_mcscrooges_workshop_soho",
@@ -123,7 +133,8 @@
         "YOUNG PEARL",
         "YOUNG BEATRICE"
       ],
-      "words": 814
+      "words": 814,
+      "day": "day.1883_ball"
     },
     {
       "id": "sc.duke_ballroom",
@@ -139,7 +150,8 @@
         "BEATRICE",
         "PATSY"
       ],
-      "words": 760
+      "words": 760,
+      "day": "day.1883_ball"
     },
     {
       "id": "sc.margaret_mcscrooges_workshop_soho_2",
@@ -149,7 +161,8 @@
         "YOUNG BEATRICE",
         "MAVIOUS"
       ],
-      "words": 310
+      "words": 310,
+      "day": "day.1883_ball"
     },
     {
       "id": "sc.garden",
@@ -161,14 +174,16 @@
         "MAVIOUS",
         "PATSY"
       ],
-      "words": 227
+      "words": 227,
+      "day": "day.1883_garden"
     },
     {
       "id": "sc.church",
       "number": 14,
       "heading": "INT. CHURCH - MORNING",
       "speakers": [],
-      "words": 84
+      "words": 84,
+      "day": "day.funeral"
     },
     {
       "id": "sc.beatrice_street",
@@ -179,7 +194,8 @@
         "MAVIOUS",
         "YOUNG DURAND"
       ],
-      "words": 214
+      "words": 214,
+      "day": "day.ce1884"
     },
     {
       "id": "sc.hotel_room",
@@ -189,7 +205,8 @@
         "MAVIOUS",
         "YOUNG BEATRICE"
       ],
-      "words": 360
+      "words": 360,
+      "day": "day.brighton1889"
     },
     {
       "id": "sc.beatrice_store_workshop",
@@ -203,7 +220,8 @@
         "BEATRICE",
         "PATSY"
       ],
-      "words": 374
+      "words": 374,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.beatrice_store_workshop_2",
@@ -213,7 +231,8 @@
         "BEATRICE",
         "PATSY"
       ],
-      "words": 86
+      "words": 86,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.hospital_ward",
@@ -222,7 +241,8 @@
       "speakers": [
         "MAVIOUS"
       ],
-      "words": 57
+      "words": 57,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.beatrice_store_workshop_3",
@@ -232,21 +252,24 @@
         "BEATRICE",
         "PATSY"
       ],
-      "words": 66
+      "words": 66,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.hospital_ward_2",
       "number": 21,
       "heading": "INT. HOSPITAL WARD",
       "speakers": [],
-      "words": 40
+      "words": 40,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.beatrice_store_workshop_4",
       "number": 22,
       "heading": "INT. BEATRICE STORE - WORKSHOP",
       "speakers": [],
-      "words": 26
+      "words": 26,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.hospital_ward_3",
@@ -255,14 +278,16 @@
       "speakers": [
         "MAVIOUS"
       ],
-      "words": 54
+      "words": 54,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.beatrice_store_workshop_5",
       "number": 24,
       "heading": "INT. BEATRICE STORE - WORKSHOP - NIGHT",
       "speakers": [],
-      "words": 52
+      "words": 52,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.hospital_ward_4",
@@ -272,7 +297,8 @@
         "NURSE",
         "YOUNG DURAND"
       ],
-      "words": 61
+      "words": 61,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.beatrice_store_workshop_6",
@@ -285,7 +311,8 @@
         "BEATRICE",
         "PATSY"
       ],
-      "words": 241
+      "words": 241,
+      "day": "day.mavious_last"
     },
     {
       "id": "sc.beatrice_store_studio_4",
@@ -295,7 +322,8 @@
         "BEATRICE",
         "PERCELLA"
       ],
-      "words": 213
+      "words": 213,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.scottoline_rooms_clerkenwell",
@@ -312,7 +340,8 @@
         "CARMEN",
         "PERCELLA"
       ],
-      "words": 417
+      "words": 417,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.three_rooms_pearls_parlour_royal_society_hall_sc",
@@ -327,7 +356,8 @@
         "BEATRICE",
         "PERCELLA"
       ],
-      "words": 705
+      "words": 705,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_studio_5",
@@ -336,7 +366,8 @@
       "speakers": [
         "BEATRICE"
       ],
-      "words": 87
+      "words": 87,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.beatrice_store_showroom_3",
@@ -346,7 +377,8 @@
         "FELICITY",
         "BEATRICE"
       ],
-      "words": 192
+      "words": 192,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.twenties_speakeasy",
@@ -356,7 +388,9 @@
         "BEATRICE",
         "FELICITY"
       ],
-      "words": 169
+      "words": 169,
+      "day": "day.ce1908",
+      "era": "1920s"
     },
     {
       "id": "sc.fifties_soda_shop",
@@ -366,7 +400,9 @@
         "BEATRICE",
         "FELICITY"
       ],
-      "words": 242
+      "words": 242,
+      "day": "day.ce1908",
+      "era": "1950s"
     },
     {
       "id": "sc.eighties_rock_club",
@@ -376,7 +412,9 @@
         "BEATRICE",
         "FELICITY"
       ],
-      "words": 256
+      "words": 256,
+      "day": "day.ce1908",
+      "era": "1980s"
     },
     {
       "id": "sc.marys_workroom",
@@ -388,7 +426,9 @@
         "ROSA",
         "OLDER MARY"
       ],
-      "words": 400
+      "words": 400,
+      "day": "day.ce1908",
+      "era": "time-lapse across the decades"
     },
     {
       "id": "sc.beatrice_store_studio_6",
@@ -397,7 +437,8 @@
       "speakers": [
         "BEATRICE"
       ],
-      "words": 573
+      "words": 573,
+      "day": "day.ce1908"
     },
     {
       "id": "sc.scottoline_rooms_clerkenwell_2",
@@ -409,7 +450,8 @@
         "ELIZABETH",
         "CARRIE"
       ],
-      "words": 496
+      "words": 496,
+      "day": "day.cd1908"
     },
     {
       "id": "sc.euston_station_platform",
@@ -420,7 +462,8 @@
         "TRISTANNA",
         "ANNA"
       ],
-      "words": 267
+      "words": 267,
+      "day": "day.cd1908"
     },
     {
       "id": "sc.beatrice_store_workroom",
@@ -429,7 +472,8 @@
       "speakers": [
         "MRS. ROGERS"
       ],
-      "words": 264
+      "words": 264,
+      "day": "day.spring1909"
     },
     {
       "id": "sc.beatrice_street_2",
@@ -444,7 +488,8 @@
         "FELICITY",
         "MRS. ROGERS"
       ],
-      "words": 612
+      "words": 612,
+      "day": "day.spring1909"
     },
     {
       "id": "sc.beatrice_store_workroom_2",
@@ -455,7 +500,8 @@
         "MARY",
         "CARRIE"
       ],
-      "words": 112
+      "words": 112,
+      "day": "day.spring1909"
     },
     {
       "id": "sc.beatrice_store_window",
@@ -473,7 +519,8 @@
         "PATSY",
         "FELICITY"
       ],
-      "words": 1052
+      "words": 1052,
+      "day": "day.stones1909"
     },
     {
       "id": "sc.fenwick_office_2",
@@ -484,7 +531,8 @@
         "DURAND"
       ],
       "words": 980,
-      "beatbook": "fenwick_b"
+      "beatbook": "fenwick_b",
+      "day": "day.stones1909"
     },
     {
       "id": "sc.beatrice_street_3",
@@ -495,7 +543,8 @@
         "ADELAIDE",
         "MARY"
       ],
-      "words": 799
+      "words": 799,
+      "day": "day.summer1909"
     },
     {
       "id": "sc.pearl_house_parlour",
@@ -505,7 +554,8 @@
         "PEARL",
         "BEATRICE"
       ],
-      "words": 691
+      "words": 691,
+      "day": "day.society1909"
     },
     {
       "id": "sc.royal_society_hallway",
@@ -516,7 +566,8 @@
         "BEATRICE",
         "PAGE"
       ],
-      "words": 95
+      "words": 95,
+      "day": "day.society1909"
     },
     {
       "id": "sc.royal_society_council_room",
@@ -533,7 +584,8 @@
         "PEARL",
         "ELIZABETH"
       ],
-      "words": 1644
+      "words": 1644,
+      "day": "day.society1909"
     },
     {
       "id": "sc.conservatory_garden",
@@ -549,7 +601,8 @@
         "PATSY",
         "MRS. ROGERS"
       ],
-      "words": 1376
+      "words": 1376,
+      "day": "day.ce1909"
     },
     {
       "id": "sc.london_street_2",
@@ -562,7 +615,8 @@
         "PERCELLA",
         "MRS. ROGERS"
       ],
-      "words": 231
+      "words": 231,
+      "day": "day.ce1909"
     }
   ],
   "cut": [],
@@ -624,6 +678,92 @@
       ],
       "cut": [],
       "moved": []
+    }
+  ],
+  "days": [
+    {
+      "id": "day.1843",
+      "name": "Christmas 1843: the prologue",
+      "when": "1843",
+      "note": ""
+    },
+    {
+      "id": "day.1883_ball",
+      "name": "1883: the workshop and the Duke's ball",
+      "when": "1883",
+      "note": ""
+    },
+    {
+      "id": "day.1883_garden",
+      "name": "The garden by the glasshouse",
+      "when": "1883?",
+      "note": "Year not stated; same winter as the ball?"
+    },
+    {
+      "id": "day.funeral",
+      "name": "Margaret McScrooge's funeral",
+      "when": "1883?",
+      "note": "Year not stated; mourning dress."
+    },
+    {
+      "id": "day.ce1884",
+      "name": "Christmas Eve 1884: the sign goes up",
+      "when": "1884",
+      "note": ""
+    },
+    {
+      "id": "day.brighton1889",
+      "name": "Brighton, 1889",
+      "when": "1889",
+      "note": ""
+    },
+    {
+      "id": "day.mavious_last",
+      "name": "Mavious's last Christmas: four weeks before, to Christmas morning",
+      "when": "c. 1889?",
+      "note": "Year not stated; Durand's 'nineteen years' suggests about 1889. Spans weeks; Young Beatrice 'has not changed her dress'."
+    },
+    {
+      "id": "day.ce1908",
+      "name": "Christmas Eve 1908, to Christmas morning",
+      "when": "1908",
+      "note": "Beatrice wakes on Christmas morning 'in yesterday's clothes'."
+    },
+    {
+      "id": "day.cd1908",
+      "name": "Christmas Day 1908, evening",
+      "when": "1908",
+      "note": ""
+    },
+    {
+      "id": "day.spring1909",
+      "name": "Spring 1909: the workroom",
+      "when": "1909",
+      "note": ""
+    },
+    {
+      "id": "day.stones1909",
+      "name": "Spring 1909: the day of the stones",
+      "when": "1909",
+      "note": ""
+    },
+    {
+      "id": "day.summer1909",
+      "name": "Summer 1909: the portfolio rounds",
+      "when": "1909",
+      "note": ""
+    },
+    {
+      "id": "day.society1909",
+      "name": "1909: Pearl's parlour and the Royal Society",
+      "when": "1909",
+      "note": ""
+    },
+    {
+      "id": "day.ce1909",
+      "name": "Christmas Eve 1909: the Promenade",
+      "when": "1909",
+      "note": ""
     }
   ]
 }

@@ -18,6 +18,15 @@ TIME_WORDS = {
 }
 
 
+# Fields set by hand (or accepted from Ask) on a scene, carried forward to new drafts.
+KEPT_FIELDS = ("day", "era")
+
+
+def days() -> list[dict]:
+    """Story days in story order: [{id, name, when, note}]."""
+    return (load() or {}).get("days", [])
+
+
 def _registry_path():
     return repo.require_repo() / "Script" / "scenes.json"
 
@@ -116,7 +125,15 @@ def preview_advance(new_draft: str) -> dict:
     for b in added:
         new_ids[b] = _unique(slug(ns[b].heading), taken)
         added_ids.append(new_ids[b])
-    scenes = [_entry(s, new_ids[i]) for i, s in enumerate(ns)]
+    # Matched scenes keep what Jeff has set on them (story day, era) across drafts.
+    old_by_id = {s["id"]: s for s in reg["scenes"]}
+    scenes = []
+    for i, s in enumerate(ns):
+        entry = _entry(s, new_ids[i])
+        for k in KEPT_FIELDS:
+            if k in old_by_id.get(new_ids[i], {}):
+                entry[k] = old_by_id[new_ids[i]][k]
+        scenes.append(entry)
     cut_entries = [{"id": by_old_number.get(os_[a].index), "heading": os_[a].heading,
                     "last_draft": reg["draft"]} for a in cut if by_old_number.get(os_[a].index)]
     return {"from": reg["draft"], "to": new.name, "scenes": scenes, "added": added_ids,
