@@ -394,7 +394,10 @@
         "figure": "Tall (about 183 cm), broad-shouldered and lean, upright and at ease, the kind of man a room turns to look at. A full head of hair, impeccably barbered.",
         "default_costume": "Flawless bespoke Savile Row tailoring: a charcoal morning coat, dove-grey silk waistcoat, high starched wing collar, silk cravat with a pearl pin, gold watch chain, striped grey trousers, polished black boots. Edwardian London."
       },
-      "looks": {}
+      "looks": {
+        "face": "Previs/Looks/char.durand/face.png",
+        "face_from": "face_03_1.png"
+      }
     },
     {
       "id": "char.patsy",
