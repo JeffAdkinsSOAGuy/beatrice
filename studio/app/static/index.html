@@ -215,12 +215,14 @@ async function saveChoice(what, path, body) {
   await loadLooks(LK.id);
   const n = $('#lksave'); if (n) n.innerHTML = LKmsg;
 }
+// One click chooses: no confirmation. Clicks during a save are ignored, and re-choosing the
+// current image does nothing on the server, so stray clicks can't make duplicate commits.
 function chooseFace(name) {
-  if (LKsaving || !confirm(`Choose ${name} as ${LK.name}'s face?`)) return;
+  if (LKsaving) return;
   saveChoice(`face ${name}`, 'choose_face', {file: name});
 }
 function chooseView(view, name) {
-  if (LKsaving || !confirm(`Choose ${name} as the ${view.replace(/_/g, ' ')} view?`)) return;
+  if (LKsaving) return;
   saveChoice(`${view.replace(/_/g, ' ')} ${name}`, 'choose_view', {costume: LKcos, view, file: name});
 }
 
