@@ -525,7 +525,17 @@
       },
       "looks": {
         "face": "Previs/Looks/char.mavious/face.png",
-        "face_from": "face_10_1.png"
+        "face_from": "face_10_1.png",
+        "views": {
+          "default": {
+            "front": "Previs/Looks/char.mavious/default/front.png"
+          }
+        },
+        "views_from": {
+          "default": {
+            "front": "front_2.png"
+          }
+        }
       }
     },
     {
