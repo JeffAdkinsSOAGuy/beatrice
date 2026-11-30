@@ -986,6 +986,10 @@
         ],
         "costume": "A lighter suit for the spring scene.",
         "era": "1908"
+      },
+      "looks": {
+        "concept": "Previs/Looks/ward.durand_spring/concept.png",
+        "concept_from": "concept_01_2.png"
       }
     },
     {
